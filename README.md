@@ -89,5 +89,5 @@ evaldash/__main__.py    CLI: run, render, compare
 data/arith-20.jsonl     the dataset
 runs/                   recorded runs, committed
 docs/index.html         the published dashboard (GitHub Pages serves /docs)
-tests/                  13 tests, no model needed
+tests/                  14 tests, no model needed
 ```
