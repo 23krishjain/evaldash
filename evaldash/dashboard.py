@@ -1,0 +1,86 @@
+"""Render a run document as a static page.
+
+No JavaScript, no external assets, no framework: the page is the run. Every
+number in the summary is computed from the records below it on the same page,
+and every record shows the model's raw output next to the gold answer, so a
+reader can check the score without trusting the code that produced it.
+"""
+import html
+from pathlib import Path
+
+STYLE = """body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;color:#111}
+h1{font-size:1.6rem;margin-bottom:.2rem}h2{font-size:1.2rem;margin-top:2rem}
+.muted{color:#555}.big{font-size:2.2rem;font-weight:600;margin:.4rem 0}
+table{border-collapse:collapse;width:100%;margin-top:1rem;font-size:.9rem}
+th,td{border-bottom:1px solid #ddd;padding:.45rem;text-align:left;vertical-align:top}
+th{background:#f6f6f6;font-weight:600}
+td.num{white-space:nowrap}
+.ok{color:#0a6b2e;font-weight:600}.bad{color:#a11616;font-weight:600}
+pre{white-space:pre-wrap;margin:0;font-family:ui-monospace,monospace;font-size:.85rem}
+dl{display:grid;grid-template-columns:max-content 1fr;gap:.2rem 1rem;font-size:.9rem}
+dt{color:#555}"""
+
+
+def _pct(value):
+    return '%.1f%%' % (100 * value)
+
+
+def render(document):
+    """Return the HTML page for one run document."""
+    summary = document['summary']
+    dataset = document['dataset']
+    settings = document.get('settings', {})
+    esc = html.escape
+
+    parts = ['<!doctype html><html lang="en"><head><meta charset="utf-8">',
+             '<title>evaldash: %s</title>' % esc(document['model']),
+             '<meta name="viewport" content="width=device-width, initial-scale=1">',
+             '<style>%s</style></head><body>' % STYLE,
+             '<h1>evaldash</h1>',
+             '<p class="muted">One dataset, one model, one recorded run. '
+             'Every score below is recomputable from the outputs on this page.</p>',
+             '<p class="big">%s correct on %s</p>' % (
+                 _pct(summary['final_number_accuracy']),
+                 esc(dataset['name'] or 'the dataset')),
+             '<p class="muted">%d of %d items had the right final number; '
+             '%s of outputs followed the requested format.</p>' % (
+                 summary['final_number_correct'], summary['items'],
+                 _pct(summary['format_rate'])),
+             '<h2>Run</h2><dl>',
+             '<dt>model</dt><dd>%s</dd>' % esc(document['model']),
+             '<dt>recorded</dt><dd>%s</dd>' % esc(document['created_at']),
+             '<dt>dataset</dt><dd>%s, %d items, sha256 %s</dd>' % (
+                 esc(dataset['name'] or '(unnamed)'), dataset['items'],
+                 esc(dataset['sha256'][:16] + '...')),
+             '<dt>settings</dt><dd>%s</dd>' % esc(', '.join('%s=%s' % (k, v)
+                                                            for k, v in sorted(settings.items()))),
+             '<dt>scoring</dt><dd>the last number in the output must equal the gold answer; '
+             'no judge model is involved</dd>',
+             '</dl>', '<h2>Items</h2>',
+             '<table><thead><tr><th>#</th><th>question</th><th>gold</th>'
+             '<th>model output</th><th>scored</th></tr></thead><tbody>']
+
+    for index, record in enumerate(document['records'], 1):
+        correct = record['score']['final_number_correct']
+        parts.append('<tr><td class="num">%d</td><td>%s</td><td class="num">%s</td>'
+                     '<td><pre>%s</pre></td><td class="num"><span class="%s">%s</span>'
+                     '<br><span class="muted">%s</span></td></tr>' % (
+                         index, esc(record['question']), esc(str(record['gold'])),
+                         esc(record['output']),
+                         'ok' if correct else 'bad', 'correct' if correct else 'wrong',
+                         esc(str(record['score']['final_number']))))
+
+    parts += ['</tbody></table>',
+              '<h2>What this does not tell you</h2>',
+              '<p class="muted">One small model, one small dataset, exact-match scoring on '
+              'a task with a single right answer. It says nothing about open-ended quality, '
+              'and a different dataset or a larger model would move these numbers.</p>',
+              '</body></html>']
+    return '\n'.join(parts)
+
+
+def write(document, path):
+    target = Path(path)
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_text(render(document))
+    return target
