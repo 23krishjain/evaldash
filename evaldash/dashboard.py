@@ -18,7 +18,8 @@ td.num{white-space:nowrap}
 .ok{color:#0a6b2e;font-weight:600}.bad{color:#a11616;font-weight:600}
 pre{white-space:pre-wrap;margin:0;font-family:ui-monospace,monospace;font-size:.85rem}
 dl{display:grid;grid-template-columns:max-content 1fr;gap:.2rem 1rem;font-size:.9rem}
-dt{color:#555}"""
+dt{color:#555}
+.framing{border-left:4px solid #111;padding:.5rem 0 .5rem .9rem;margin:1rem 0;max-width:48rem}"""
 
 
 def _pct(value):
@@ -37,6 +38,12 @@ def render(document):
              '<meta name="viewport" content="width=device-width, initial-scale=1">',
              '<style>%s</style></head><body>' % STYLE,
              '<h1>evaldash</h1>',
+             '<p class="framing">This is a harness, not a leaderboard. It runs one small '
+             'model on a CPU with no paid API, on a %d-item set written as a smoke test, and '
+             'what it demonstrates is the pipeline from dataset through run to per-item '
+             'outputs to a score anyone can recompute. The number below is that pipeline\'s '
+             'output on this dataset, not a claim about model quality.</p>'
+             % dataset['items'],
              '<p class="muted">One dataset, one model, one recorded run. '
              'Every score below is recomputable from the outputs on this page.</p>',
              '<p class="big">%s correct on %s</p>' % (

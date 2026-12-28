@@ -102,6 +102,12 @@ class DashboardTests(unittest.TestCase):
         self.assertIn('Answer: 4', page)
         self.assertIn('stub/model', page)
 
+    def test_framing_comes_before_the_number(self):
+        page = dashboard.render(self.document())
+        self.assertLess(page.index('harness, not a leaderboard'),
+                        page.index('% correct on'))
+        self.assertIn('not a claim about model quality', page)
+
     def test_html_in_output_is_escaped(self):
         page = dashboard.render(self.document(output='<script>alert(1)</script> Answer: 9'))
         self.assertNotIn('<script>alert(1)</script>', page)
