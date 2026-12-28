@@ -36,7 +36,7 @@ pip install -r requirements.txt          # CPU torch + transformers
 python -m evaldash run --dataset data/arith-20.jsonl \
     --model Qwen/Qwen2.5-0.5B-Instruct --dtype bfloat16 --max-new-tokens 160 \
     --out runs/qwen2.5-0.5b-instruct-arith20.json
-python -m evaldash render runs/qwen2.5-0.5b-instruct-arith20.json --out site/index.html
+python -m evaldash render runs/qwen2.5-0.5b-instruct-arith20.json --out docs/index.html
 python -m evaldash compare runs/smollm2-135m-instruct-arith20.json \
     runs/qwen2.5-0.5b-instruct-arith20.json
 python -m unittest discover -s tests
@@ -88,6 +88,6 @@ evaldash/dashboard.py   render a run as one static HTML page
 evaldash/__main__.py    CLI: run, render, compare
 data/arith-20.jsonl     the dataset
 runs/                   recorded runs, committed
-site/index.html         the published dashboard
+docs/index.html         the published dashboard (GitHub Pages serves /docs)
 tests/                  13 tests, no model needed
 ```
