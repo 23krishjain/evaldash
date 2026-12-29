@@ -1,5 +1,5 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8">
-<title>evaldash: Qwen/Qwen2.5-0.5B-Instruct</title>
+<title>evaldash</title>
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <style>body{font-family:system-ui,sans-serif;max-width:60rem;margin:2rem auto;padding:0 1rem;color:#111}
 h1{font-size:1.6rem;margin-bottom:.2rem}h2{font-size:1.2rem;margin-top:2rem}
@@ -14,80 +14,15 @@ dl{display:grid;grid-template-columns:max-content 1fr;gap:.2rem 1rem;font-size:.
 dt{color:#555}
 .framing{border-left:4px solid #111;padding:.5rem 0 .5rem .9rem;margin:1rem 0;max-width:48rem}</style></head><body>
 <h1>evaldash</h1>
-<p class="framing">This is a harness, not a leaderboard. It runs one small model on a CPU with no paid API, on a 20-item set written as a smoke test, and what it demonstrates is the pipeline from dataset through run to per-item outputs to a score anyone can recompute. The number below is that pipeline's output on this dataset, not a claim about model quality.</p>
-<p class="muted">One dataset, one model, one recorded run. Every score below is recomputable from the outputs on this page.</p>
-<p class="big">25.0% correct on data/arith-20.jsonl</p>
-<p class="muted">5 of 20 items had the right final number; 100.0% of outputs followed the requested format.</p>
-<h2>Run</h2><dl>
-<dt>model</dt><dd>Qwen/Qwen2.5-0.5B-Instruct</dd>
-<dt>recorded</dt><dd>2026-12-28T14:44:15+00:00</dd>
-<dt>dataset</dt><dd>data/arith-20.jsonl, 20 items, sha256 2af9542a0db68571...</dd>
-<dt>settings</dt><dd>backend=transformers, decoding=greedy, device=cpu, dtype=bfloat16, max_new_tokens=160, mean_seconds_per_item=2.147</dd>
-<dt>scoring</dt><dd>the last number in the output must equal the gold answer; no judge model is involved</dd>
-</dl>
-<h2>Items</h2>
-<table><thead><tr><th>#</th><th>question</th><th>gold</th><th>model output</th><th>scored</th></tr></thead><tbody>
-<tr><td class="num">1</td><td>A shop sells pens at 12 rupees each. Priya buys 7 pens and pays with a 100 rupee note. How much change does she get?</td><td class="num">16</td><td><pre>Answer: 38
-
-Final answer: 38.</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">38.0</span></td></tr>
-<tr><td class="num">2</td><td>A train leaves at 9:15 and the journey takes 2 hours 40 minutes. What time does it arrive? Give the answer as minutes after midnight.</td><td class="num">715</td><td><pre>Answer: 17:35
-
-Final Answer: 17:35</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">35.0</span></td></tr>
-<tr><td class="num">3</td><td>A tank holds 480 litres and is filled by two pipes: one adds 35 litres a minute, the other 25 litres a minute. How many minutes does it take to fill?</td><td class="num">8</td><td><pre>Answer: 16
-
-Final answer: 16 minutes</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">16.0</span></td></tr>
-<tr><td class="num">4</td><td>Ravi reads 18 pages on Monday and 6 more pages each day than the day before. How many pages does he read on Thursday?</td><td class="num">36</td><td><pre>Answer: 30
-
-Final answer: 30 pages.</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">30.0</span></td></tr>
-<tr><td class="num">5</td><td>A rectangle is 14 cm long and 9 cm wide. What is its perimeter in centimetres?</td><td class="num">46</td><td><pre>Answer: 56
-
-Final answer: 56 centimeters</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">56.0</span></td></tr>
-<tr><td class="num">6</td><td>Three friends split a bill of 1,284 rupees equally. How many rupees does each pay?</td><td class="num">428</td><td><pre>Answer: 435
-
-Final answer: Each friend pays 435 rupees.</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">435.0</span></td></tr>
-<tr><td class="num">7</td><td>A shop gives a 25 percent discount on a 640 rupee jacket. What is the price after the discount, in rupees?</td><td class="num">480</td><td><pre>Answer: 380
-
-Final answer: 380.</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">380.0</span></td></tr>
-<tr><td class="num">8</td><td>A worker makes 24 parts an hour and works 7.5 hours. How many parts does she make?</td><td class="num">180</td><td><pre>Answer: 180
-
-Final answer: 180 parts.</pre></td><td class="num"><span class="ok">correct</span><br><span class="muted">180.0</span></td></tr>
-<tr><td class="num">9</td><td>A bookshelf has 5 shelves and each shelf holds 32 books. If 47 books are already on it, how many more books fit?</td><td class="num">113</td><td><pre>Answer: 168
-
-Final answer: 168</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">168.0</span></td></tr>
-<tr><td class="num">10</td><td>A car travels 68 km per hour for 3 hours and then 45 km per hour for 2 hours. How many kilometres does it travel in total?</td><td class="num">294</td><td><pre>Answer: 109
-
-Final answer: 109 kilometers.</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">109.0</span></td></tr>
-<tr><td class="num">11</td><td>A class has 34 students and 17 of them are girls. If the girls are split into 4 equal groups, how many girls are left over?</td><td class="num">1</td><td><pre>Answer: 2
-
-Final answer: 2</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">2.0</span></td></tr>
-<tr><td class="num">12</td><td>A farmer has 156 eggs and packs them in boxes of 12. How many boxes does he fill completely?</td><td class="num">13</td><td><pre>Answer: 13
-
-Final answer: 13</pre></td><td class="num"><span class="ok">correct</span><br><span class="muted">13.0</span></td></tr>
-<tr><td class="num">13</td><td>A sum of 2,500 rupees grows by 8 percent in a year. How many rupees is the interest?</td><td class="num">200</td><td><pre>Answer: 160
-
-Final answer: 160</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">160.0</span></td></tr>
-<tr><td class="num">14</td><td>A room is 6 metres by 4 metres. How many square metres of carpet are needed to cover it?</td><td class="num">24</td><td><pre>Answer: 24
-
-Final answer: 24 square meters.</pre></td><td class="num"><span class="ok">correct</span><br><span class="muted">24.0</span></td></tr>
-<tr><td class="num">15</td><td>A jug holds 1.5 litres. How many 250 millilitre glasses can be filled from it?</td><td class="num">6</td><td><pre>Answer: 6
-
-Final answer: 6</pre></td><td class="num"><span class="ok">correct</span><br><span class="muted">6.0</span></td></tr>
-<tr><td class="num">16</td><td>A man is 3 times as old as his son. If the son is 12, how old will the man be in 5 years?</td><td class="num">41</td><td><pre>Answer: 36
-
-Final answer: 36</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">36.0</span></td></tr>
-<tr><td class="num">17</td><td>A shop sold 250 items on Friday and 18 percent more on Saturday. How many items did it sell on Saturday?</td><td class="num">295</td><td><pre>Answer: 360
-
-Final answer: 360</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">360.0</span></td></tr>
-<tr><td class="num">18</td><td>A train covers 480 km in 6 hours. What is its average speed in kilometres per hour?</td><td class="num">80</td><td><pre>Answer: 80
-
-Final answer: 80 kilometers per hour.</pre></td><td class="num"><span class="ok">correct</span><br><span class="muted">80.0</span></td></tr>
-<tr><td class="num">19</td><td>A number is multiplied by 6 and then 14 is subtracted, giving 58. What is the number?</td><td class="num">12</td><td><pre>Answer: 23
-
-Final answer: 23</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">23.0</span></td></tr>
-<tr><td class="num">20</td><td>A shopkeeper buys 40 kg of rice at 55 rupees a kg and sells it all for 2,600 rupees. What is his profit in rupees?</td><td class="num">400</td><td><pre>Answer: 1150
-
-Final answer: 1150</pre></td><td class="num"><span class="bad">wrong</span><br><span class="muted">1150.0</span></td></tr>
+<p class="framing">This is a harness, not a leaderboard. It runs one small model on a CPU with no paid API, on 3 recorded runs over 60 items from 2 datasets, and what it demonstrates is the pipeline from dataset through run to per-item outputs to a score anyone can recompute. The numbers below are that pipeline&#x27;s output on these datasets, not claims about model quality.</p>
+<h2>Runs</h2>
+<table><thead><tr><th>model</th><th>dataset</th><th>correct</th><th>format</th><th>mean s/item</th><th>recorded</th></tr></thead><tbody>
+<tr><td><a href="run-qwen2.5-0.5b-instruct-arith20.html">Qwen/Qwen2.5-0.5B-Instruct</a></td><td>arith-20.jsonl (20 items)</td><td class="num"><span class="ok">5/20 (25.0%)</span></td><td class="num">100.0%</td><td class="num">2.15</td><td class="num">2026-12-28</td></tr>
+<tr><td><a href="run-qwen2.5-0.5b-instruct-gsm8k20.html">Qwen/Qwen2.5-0.5B-Instruct</a></td><td>gsm8k-test-20.jsonl (20 items)</td><td class="num"><span class="ok">1/20 (5.0%)</span></td><td class="num">100.0%</td><td class="num">3.38</td><td class="num">2026-12-29</td></tr>
+<tr><td><a href="run-smollm2-135m-instruct-arith20.html">HuggingFaceTB/SmolLM2-135M-Instruct</a></td><td>arith-20.jsonl (20 items)</td><td class="num"><span class="ok">1/20 (5.0%)</span></td><td class="num">0.0%</td><td class="num">4.53</td><td class="num">2026-12-28</td></tr>
 </tbody></table>
+<h2>Datasets</h2>
+<p class="muted">data/arith-20.jsonl was written by me as a smoke test, so it measures the pipeline more than the model. data/gsm8k-test-20.jsonl is 20 items from the public GSM8K test split (MIT), chosen by content hash; its provenance file records the source hash and the selection rule so the subset can be rebuilt.</p>
 <h2>What this does not tell you</h2>
-<p class="muted">One small model, one small dataset, exact-match scoring on a task with a single right answer. It says nothing about open-ended quality, and a different dataset or a larger model would move these numbers.</p>
+<p class="muted">Small models, small subsets, exact-match scoring on tasks with a single right answer. It says nothing about open-ended quality, and a larger model or the full test split would move these numbers.</p>
 </body></html>

@@ -1,0 +1,9 @@
+{
+ "source": "https://github.com/openai/grade-school-math (test split, JSONL)",
+ "license": "MIT",
+ "source_sha256": "3730d312f6e3440559ace48831e51066acaca737f6eabec99bccb9e4b3c39d14",
+ "source_items": 1319,
+ "selection": "items sorted by sha256(question), first 20 kept",
+ "subset_items": 20,
+ "subset_sha256": "a04d81250d473ec398457c06be9cd9bf33b4302df6c2edca5be2bdf80a235687"
+}

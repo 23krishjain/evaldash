@@ -22,11 +22,21 @@ dt{color:#555}
 .framing{border-left:4px solid #111;padding:.5rem 0 .5rem .9rem;margin:1rem 0;max-width:48rem}"""
 
 
+FRAMING = ('This is a harness, not a leaderboard. It runs one small model on a CPU with no '
+           'paid API, on %s, and what it demonstrates is the pipeline from dataset through '
+           'run to per-item outputs to a score anyone can recompute. The numbers below are '
+           "that pipeline's output on these datasets, not claims about model quality.")
+
+
 def _pct(value):
     return '%.1f%%' % (100 * value)
 
 
-def render(document):
+def _slug(path):
+    return Path(path).stem
+
+
+def render(document, index_href=None):
     """Return the HTML page for one run document."""
     summary = document['summary']
     dataset = document['dataset']
@@ -38,6 +48,7 @@ def render(document):
              '<meta name="viewport" content="width=device-width, initial-scale=1">',
              '<style>%s</style></head><body>' % STYLE,
              '<h1>evaldash</h1>',
+             '<p class="muted"><a href="%s">all runs</a></p>' % (index_href or 'index.html'),
              '<p class="framing">This is a harness, not a leaderboard. It runs one small '
              'model on a CPU with no paid API, on a %d-item set written as a smoke test, and '
              'what it demonstrates is the pipeline from dataset through run to per-item '
@@ -91,3 +102,77 @@ def write(document, path):
     target.parent.mkdir(parents=True, exist_ok=True)
     target.write_text(render(document))
     return target
+
+
+def render_index(documents):
+    """Return the front page: what this is, then one row per recorded run.
+
+    `documents` is a list of (slug, run document) pairs; each row links to that
+    run's own page so the front page stays readable as runs accumulate.
+    """
+    esc = html.escape
+    items = sum(document['dataset']['items'] for _, document in documents)
+    datasets = sorted({document['dataset']['name'] or '(unnamed)'
+                       for _, document in documents})
+    parts = ['<!doctype html><html lang="en"><head><meta charset="utf-8">',
+             '<title>evaldash</title>',
+             '<meta name="viewport" content="width=device-width, initial-scale=1">',
+             '<style>%s</style></head><body>' % STYLE,
+             '<h1>evaldash</h1>',
+             '<p class="framing">%s</p>' % esc(FRAMING % (
+                 '%d recorded runs over %d items from %d dataset%s' % (
+                     len(documents), items, len(datasets),
+                     '' if len(datasets) == 1 else 's'))),
+             '<h2>Runs</h2>',
+             '<table><thead><tr><th>model</th><th>dataset</th><th>correct</th>'
+             '<th>format</th><th>mean s/item</th><th>recorded</th></tr></thead><tbody>']
+    for slug, document in documents:
+        summary = document['summary']
+        settings = document.get('settings', {})
+        mean = settings.get('mean_seconds_per_item')
+        parts.append('<tr><td><a href="run-%s.html">%s</a></td><td>%s (%d items)</td>'
+                     '<td class="num"><span class="%s">%d/%d (%s)</span></td>'
+                     '<td class="num">%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % (
+                         esc(slug), esc(document['model']),
+                         esc(Path(document['dataset']['name'] or '(unnamed)').name),
+                         summary['items'],
+                         'ok' if summary['final_number_correct'] else 'bad',
+                         summary['final_number_correct'], summary['items'],
+                         _pct(summary['final_number_accuracy']),
+                         _pct(summary['format_rate']),
+                         '%.2f' % mean if isinstance(mean, (int, float)) else 'n/a',
+                         esc(document['created_at'][:10])))
+    parts += ['</tbody></table>',
+              '<h2>Datasets</h2>',
+              '<p class="muted">data/arith-20.jsonl was written by me as a smoke test, so it '
+              'measures the pipeline more than the model. data/gsm8k-test-20.jsonl is 20 items '
+              'from the public GSM8K test split (MIT), chosen by content hash; its provenance '
+              'file records the source hash and the selection rule so the subset can be '
+              'rebuilt.</p>',
+              '<h2>What this does not tell you</h2>',
+              '<p class="muted">Small models, small subsets, exact-match scoring on tasks with a '
+              'single right answer. It says nothing about open-ended quality, and a larger '
+              'model or the full test split would move these numbers.</p>',
+              '</body></html>']
+    return '\n'.join(parts)
+
+
+def write_site(run_paths, out_dir):
+    """Write index.html plus one page per run. Returns the paths written."""
+    out = Path(out_dir)
+    out.mkdir(parents=True, exist_ok=True)
+    pairs = [(_slug(path), _load(path)) for path in run_paths]
+    written = []
+    for slug, document in pairs:
+        page = out / ('run-%s.html' % slug)
+        page.write_text(render(document, index_href='index.html'))
+        written.append(page)
+    index = out / 'index.html'
+    index.write_text(render_index(pairs))
+    written.append(index)
+    return written
+
+
+def _load(path):
+    import json
+    return json.loads(Path(path).read_text())

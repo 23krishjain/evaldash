@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from evaldash import dashboard, dataset, run as runmod, scorers
+from evaldash import dashboard, dataset, importers, run as runmod, scorers
 
 
 class ScorerTests(unittest.TestCase):
@@ -88,6 +88,81 @@ class RunTests(unittest.TestCase):
             document = runmod.run(self.rows(), lambda p: 'Answer: 4', model='stub')
             runmod.save(document, path)
             self.assertEqual(runmod.load(path)['model'], 'stub')
+
+
+class Gsm8kImportTests(unittest.TestCase):
+    def source(self, count=4):
+        rows = []
+        for index in range(count):
+            rows.append(json.dumps({
+                'question': 'question %d?' % index,
+                'answer': 'working\n#### %d' % (index + 7)}))
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / 'test.jsonl'
+        path.write_text('\n'.join(rows) + '\n')
+        return path
+
+    def test_final_number_after_hashes(self):
+        self.assertEqual(importers.parse_gsm8k_answer('a\nb\n#### 18'), 18)
+        self.assertEqual(importers.parse_gsm8k_answer('#### 1,284'), 1284)
+        with self.assertRaises(ValueError):
+            importers.parse_gsm8k_answer('no final line')
+        with self.assertRaises(ValueError):
+            importers.parse_gsm8k_answer('#### 3/4')
+
+    def test_selection_is_by_content_hash_and_repeatable(self):
+        path = self.source(6)
+        first = importers.from_gsm8k(path, 3)
+        second = importers.from_gsm8k(path, 3)
+        self.assertEqual(first, second)
+        self.assertEqual(len(first), 3)
+        self.assertEqual([row['id'] for row in first],
+                         ['gsm8k-test-01', 'gsm8k-test-02', 'gsm8k-test-03'])
+        self.assertTrue(all(isinstance(row['answer'], int) for row in first))
+
+    def test_asks_for_more_than_the_file_holds(self):
+        with self.assertRaises(ValueError):
+            importers.from_gsm8k(self.source(2), 5)
+
+    def test_shipped_subset_matches_its_provenance(self):
+        root = Path(__file__).resolve().parents[1]
+        rows = dataset.load(root / 'data/gsm8k-test-20.jsonl')
+        facts = json.loads((root / 'data/gsm8k-test-20.provenance.json').read_text())
+        self.assertEqual(len(rows), 20)
+        self.assertEqual(facts['subset_items'], 20)
+        self.assertIn('sha256(question)', facts['selection'])
+
+
+class IndexTests(unittest.TestCase):
+    def document(self, model='stub/model'):
+        return runmod.run([{'id': 'a', 'question': 'What is 2+2?', 'answer': 4}],
+                          lambda prompt: 'Answer: 4', model=model,
+                          settings={'mean_seconds_per_item': 1.5},
+                          dataset_name='data/tiny.jsonl')
+
+    def test_index_puts_the_framing_before_the_table(self):
+        page = dashboard.render_index([('tiny', self.document())])
+        self.assertLess(page.index('harness, not a leaderboard'), page.index('<table'))
+
+    def test_index_links_each_run_page(self):
+        page = dashboard.render_index([('tiny', self.document())])
+        self.assertIn('run-tiny.html', page)
+        self.assertIn('1/1 (100.0%)', page)
+
+    def test_write_site_writes_one_page_per_run(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        runs = []
+        for slug in ('one', 'two'):
+            path = Path(tmp.name) / (slug + '.json')
+            runmod.save(self.document(), path)
+            runs.append(path)
+        out = Path(tmp.name) / 'docs'
+        written = dashboard.write_site(runs, out)
+        names = sorted(path.name for path in written)
+        self.assertEqual(names, ['index.html', 'run-one.html', 'run-two.html'])
+        self.assertTrue(all(path.exists() for path in written))
 
 
 class DashboardTests(unittest.TestCase):
