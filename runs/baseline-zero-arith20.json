@@ -1,0 +1,267 @@
+{
+ "model": "baseline:zero",
+ "settings": {
+  "backend": "baseline",
+  "strategy": "zero",
+  "decoding": "none",
+  "device": "cpu",
+  "mean_seconds_per_item": 0.0,
+  "max_new_tokens": 96
+ },
+ "dataset": {
+  "name": "data/arith-20.jsonl",
+  "sha256": "2af9542a0db68571f15eed3ad70347f8e940c408a0ff7bf23378e933f17238ec",
+  "items": 20
+ },
+ "created_at": "2026-12-30T14:38:43+00:00",
+ "prompt_template": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>",
+ "summary": {
+  "items": 20,
+  "final_number_correct": 0,
+  "final_number_accuracy": 0.0,
+  "format_ok": 20,
+  "format_rate": 1.0
+ },
+ "records": [
+  {
+   "id": "a01",
+   "question": "A shop sells pens at 12 rupees each. Priya buys 7 pens and pays with a 100 rupee note. How much change does she get?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA shop sells pens at 12 rupees each. Priya buys 7 pens and pays with a 100 rupee note. How much change does she get?",
+   "gold": 16,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a02",
+   "question": "A train leaves at 9:15 and the journey takes 2 hours 40 minutes. What time does it arrive? Give the answer as minutes after midnight.",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA train leaves at 9:15 and the journey takes 2 hours 40 minutes. What time does it arrive? Give the answer as minutes after midnight.",
+   "gold": 715,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a03",
+   "question": "A tank holds 480 litres and is filled by two pipes: one adds 35 litres a minute, the other 25 litres a minute. How many minutes does it take to fill?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA tank holds 480 litres and is filled by two pipes: one adds 35 litres a minute, the other 25 litres a minute. How many minutes does it take to fill?",
+   "gold": 8,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a04",
+   "question": "Ravi reads 18 pages on Monday and 6 more pages each day than the day before. How many pages does he read on Thursday?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nRavi reads 18 pages on Monday and 6 more pages each day than the day before. How many pages does he read on Thursday?",
+   "gold": 36,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a05",
+   "question": "A rectangle is 14 cm long and 9 cm wide. What is its perimeter in centimetres?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA rectangle is 14 cm long and 9 cm wide. What is its perimeter in centimetres?",
+   "gold": 46,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a06",
+   "question": "Three friends split a bill of 1,284 rupees equally. How many rupees does each pay?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nThree friends split a bill of 1,284 rupees equally. How many rupees does each pay?",
+   "gold": 428,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a07",
+   "question": "A shop gives a 25 percent discount on a 640 rupee jacket. What is the price after the discount, in rupees?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA shop gives a 25 percent discount on a 640 rupee jacket. What is the price after the discount, in rupees?",
+   "gold": 480,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a08",
+   "question": "A worker makes 24 parts an hour and works 7.5 hours. How many parts does she make?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA worker makes 24 parts an hour and works 7.5 hours. How many parts does she make?",
+   "gold": 180,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a09",
+   "question": "A bookshelf has 5 shelves and each shelf holds 32 books. If 47 books are already on it, how many more books fit?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA bookshelf has 5 shelves and each shelf holds 32 books. If 47 books are already on it, how many more books fit?",
+   "gold": 113,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a10",
+   "question": "A car travels 68 km per hour for 3 hours and then 45 km per hour for 2 hours. How many kilometres does it travel in total?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA car travels 68 km per hour for 3 hours and then 45 km per hour for 2 hours. How many kilometres does it travel in total?",
+   "gold": 294,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a11",
+   "question": "A class has 34 students and 17 of them are girls. If the girls are split into 4 equal groups, how many girls are left over?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA class has 34 students and 17 of them are girls. If the girls are split into 4 equal groups, how many girls are left over?",
+   "gold": 1,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a12",
+   "question": "A farmer has 156 eggs and packs them in boxes of 12. How many boxes does he fill completely?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA farmer has 156 eggs and packs them in boxes of 12. How many boxes does he fill completely?",
+   "gold": 13,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a13",
+   "question": "A sum of 2,500 rupees grows by 8 percent in a year. How many rupees is the interest?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA sum of 2,500 rupees grows by 8 percent in a year. How many rupees is the interest?",
+   "gold": 200,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a14",
+   "question": "A room is 6 metres by 4 metres. How many square metres of carpet are needed to cover it?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA room is 6 metres by 4 metres. How many square metres of carpet are needed to cover it?",
+   "gold": 24,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a15",
+   "question": "A jug holds 1.5 litres. How many 250 millilitre glasses can be filled from it?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA jug holds 1.5 litres. How many 250 millilitre glasses can be filled from it?",
+   "gold": 6,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a16",
+   "question": "A man is 3 times as old as his son. If the son is 12, how old will the man be in 5 years?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA man is 3 times as old as his son. If the son is 12, how old will the man be in 5 years?",
+   "gold": 41,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a17",
+   "question": "A shop sold 250 items on Friday and 18 percent more on Saturday. How many items did it sell on Saturday?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA shop sold 250 items on Friday and 18 percent more on Saturday. How many items did it sell on Saturday?",
+   "gold": 295,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a18",
+   "question": "A train covers 480 km in 6 hours. What is its average speed in kilometres per hour?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA train covers 480 km in 6 hours. What is its average speed in kilometres per hour?",
+   "gold": 80,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a19",
+   "question": "A number is multiplied by 6 and then 14 is subtracted, giving 58. What is the number?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA number is multiplied by 6 and then 14 is subtracted, giving 58. What is the number?",
+   "gold": 12,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  },
+  {
+   "id": "a20",
+   "question": "A shopkeeper buys 40 kg of rice at 55 rupees a kg and sells it all for 2,600 rupees. What is his profit in rupees?",
+   "prompt": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>\n\nA shopkeeper buys 40 kg of rice at 55 rupees a kg and sells it all for 2,600 rupees. What is his profit in rupees?",
+   "gold": 400,
+   "output": "Answer: 0",
+   "score": {
+    "final_number": 0.0,
+    "final_number_correct": false,
+    "format_ok": true
+   }
+  }
+ ]
+}

@@ -4,6 +4,9 @@ A run is a JSON document: what model, what settings, when, which dataset by
 content hash, and one record per item holding the prompt, the raw output, the
 extracted answer and the score. The dashboard renders that document and nothing
 else, so a number on the page always has an output behind it.
+
+A run is saved after every item, so a long eval on a slow CPU survives an
+interruption and can be picked up again with `resume`.
 """
 from datetime import datetime, timezone
 import hashlib
@@ -25,36 +28,108 @@ def build_prompt(question):
     return PROMPT + '\n\n' + question
 
 
-def run(rows, generate, *, model, settings=None, dataset_name='', max_new_tokens=96,
-        progress=None):
-    """generate(prompt) -> str. Returns the run document; it never raises on a bad output."""
-    if not callable(generate):
-        raise ValueError('generate must be callable')
-    records = []
-    for index, row in enumerate(rows, 1):
-        prompt = build_prompt(row['question'])
-        output = generate(prompt)
-        if not isinstance(output, str):
-            raise ValueError('generate must return a string')
-        records.append({'id': row['id'], 'question': row['question'], 'prompt': prompt,
-                        'gold': row['answer'], 'output': output,
-                        'score': scorers.score_one(output, row['answer'])})
-        if progress is not None:
-            progress(index, len(rows))
+def _record(row, generate):
+    prompt = build_prompt(row['question'])
+    output = generate(prompt)
+    if not isinstance(output, str):
+        raise ValueError('generate must return a string')
+    record = {'id': row['id'], 'question': row['question'], 'prompt': prompt,
+              'gold': row['answer'], 'output': output,
+              'score': scorers.score_one(output, row['answer'])}
+    seconds = getattr(generate, 'last_seconds', None)
+    if isinstance(seconds, (int, float)):
+        record['seconds'] = round(float(seconds), 3)
+    return record
+
+
+def mean_seconds(records):
+    """Mean time per item across every record that timed itself, or None.
+
+    Per-item times are kept on the records so a run that was resumed still
+    reports the whole run's mean rather than the last stretch's.
+    """
+    times = [record['seconds'] for record in records if 'seconds' in record]
+    if not times or len(times) != len(records):
+        return None
+    return round(sum(times) / len(times), 3)
+
+
+def document(rows, records, *, model, settings=None, dataset_name='', max_new_tokens=96,
+             created_at=None):
+    """Assemble a run document from records; the summary is recomputed, never stored."""
+    settings = dict(settings or {})
+    mean = mean_seconds(records)
+    if mean is not None:
+        settings['mean_seconds_per_item'] = mean
     return {'model': model,
-            'settings': dict(settings or {}, max_new_tokens=max_new_tokens),
+            'settings': dict(settings, max_new_tokens=max_new_tokens),
             'dataset': {'name': dataset_name, 'sha256': dataset_digest(rows),
                         'items': len(rows)},
-            'created_at': datetime.now(timezone.utc).isoformat(timespec='seconds'),
+            'created_at': created_at or datetime.now(timezone.utc).isoformat(timespec='seconds'),
             'prompt_template': PROMPT,
             'summary': scorers.summarise(records),
             'records': records}
 
 
+def run(rows, generate, *, model, settings=None, dataset_name='', max_new_tokens=96,
+        progress=None, on_records=None):
+    """generate(prompt) -> str. Returns the run document; it never raises on a bad output.
+
+    `on_records` receives the records recorded so far after every item, so a
+    caller can save a document as the run goes.
+    """
+    if not callable(generate):
+        raise ValueError('generate must be callable')
+    records = []
+    for index, row in enumerate(rows, 1):
+        records.append(_record(row, generate))
+        if progress is not None:
+            progress(index, len(rows))
+        if on_records is not None:
+            on_records(list(records))
+    return document(rows, records, model=model, settings=settings,
+                    dataset_name=dataset_name, max_new_tokens=max_new_tokens)
+
+
+def resume(previous, rows, generate, *, progress=None, on_records=None):
+    """Continue a partly recorded run, keeping the records it already has.
+
+    Records are reordered to match the dataset, so an interrupted run and an
+    uninterrupted one produce the same document.
+    """
+    if not callable(generate):
+        raise ValueError('generate must be callable')
+    kept = {record['id']: record for record in previous['records']}
+    unknown = set(kept) - {row['id'] for row in rows}
+    if unknown:
+        raise ValueError('the saved run has records this dataset does not: %s'
+                         % ', '.join(sorted(unknown)[:3]))
+    done = len(kept)
+    for row in rows:
+        if row['id'] in kept:
+            continue
+        kept[row['id']] = _record(row, generate)
+        done += 1
+        if progress is not None:
+            progress(done, len(rows))
+        if on_records is not None:
+            on_records([kept[row['id']] for row in rows if row['id'] in kept])
+    records = [kept[row['id']] for row in rows if row['id'] in kept]
+    return document(rows, records, model=previous['model'],
+                    settings={k: v for k, v in previous.get('settings', {}).items()
+                              if k != 'max_new_tokens'},
+                    dataset_name=previous['dataset']['name'],
+                    max_new_tokens=previous.get('settings', {}).get('max_new_tokens', 96),
+                    created_at=previous['created_at'])
+
+
 def save(document, path):
+    """Write the document atomically, so a kill mid-run cannot leave half a file."""
     target = Path(path)
     target.parent.mkdir(parents=True, exist_ok=True)
-    target.write_text(json.dumps(document, indent=1) + '\n')
+    temporary = target.with_suffix(target.suffix + '.tmp')
+    temporary.write_text(json.dumps(document, indent=1) + '\n')
+    temporary.replace(target)
     return target
 
 

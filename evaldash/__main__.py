@@ -4,7 +4,7 @@ import json
 import sys
 from pathlib import Path
 
-from . import dashboard, dataset, importers, run as runmod
+from . import baselines, dashboard, dataset, importers, run as runmod
 
 
 def main(argv=None):
@@ -13,11 +13,14 @@ def main(argv=None):
 
     p_run = sub.add_parser('run', help='Run a local model over a dataset and record the run')
     p_run.add_argument('--dataset', required=True, help='JSONL with id, question, answer')
-    p_run.add_argument('--model', required=True, help='Hugging Face model id, e.g. HuggingFaceTB/SmolLM2-135M-Instruct')
+    p_run.add_argument('--model', required=True,
+                       help='Hugging Face model id, or baseline:<zero|last-number> for a no-model floor')
     p_run.add_argument('--out', required=True, help='Where to write the run JSON')
     p_run.add_argument('--max-new-tokens', type=int, default=96)
     p_run.add_argument('--dtype', default='float32', choices=('float32', 'bfloat16'))
     p_run.add_argument('--limit', type=int, help='Only the first N items')
+    p_run.add_argument('--resume', action='store_true',
+                       help='Continue the run already saved at --out instead of starting over')
 
     p_render = sub.add_parser('render', help='Render a recorded run as a static page')
     p_render.add_argument('run_json')
@@ -42,22 +45,40 @@ def main(argv=None):
         rows = dataset.load(args.dataset)
         if args.limit:
             rows = rows[:args.limit]
-        from .models import transformers_generator
-        generate, settings = transformers_generator(args.model,
-                                                    max_new_tokens=args.max_new_tokens,
-                                                    dtype=args.dtype)
+        if args.model.startswith('baseline:'):
+            generate, settings = baselines.get(args.model.split(':', 1)[1])
+        else:
+            from .models import transformers_generator
+            generate, settings = transformers_generator(args.model,
+                                                        max_new_tokens=args.max_new_tokens,
+                                                        dtype=args.dtype)
+        saved = Path(args.out)
 
         def progress(done, total):
             print('  %d/%d' % (done, total), file=sys.stderr)
 
-        document = runmod.run(rows, generate, model=args.model, settings=settings,
-                              dataset_name=args.dataset, max_new_tokens=args.max_new_tokens,
-                              progress=progress)
-        timings = getattr(generate, 'timings', [])
-        if timings:
-            document['settings']['mean_seconds_per_item'] = round(sum(timings) / len(timings), 3)
+        def write_partial(records):
+            current = runmod.document(rows, records, model=args.model, settings=settings,
+                                      dataset_name=args.dataset,
+                                      max_new_tokens=args.max_new_tokens)
+            runmod.save(current, saved)
+            return current
+
+        if args.resume and saved.exists():
+            previous = runmod.load(saved)
+            if previous['model'] != args.model:
+                raise SystemExit('saved run is for %s, not %s'
+                                 % (previous['model'], args.model))
+            document = runmod.resume(previous, rows, generate, progress=progress,
+                                     on_records=write_partial)
+        else:
+            document = runmod.run(rows, generate, model=args.model, settings=settings,
+                                  dataset_name=args.dataset,
+                                  max_new_tokens=args.max_new_tokens,
+                                  progress=progress, on_records=write_partial)
         path = runmod.save(document, args.out)
-        print(json.dumps({'run': str(path), 'summary': document['summary']}, indent=1))
+        print(json.dumps({'run': str(path), 'summary': document['summary'],
+                          'records': len(document['records'])}, indent=1))
         return 0
     if args.command == 'render':
         document = runmod.load(args.run_json)

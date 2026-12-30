@@ -27,7 +27,9 @@ def transformers_generator(model_name, *, max_new_tokens=96, dtype='float32',
         with torch.no_grad():
             out = model.generate(ids, max_new_tokens=max_new_tokens, do_sample=False,
                                  pad_token_id=tokenizer.eos_token_id)
-        timings.append(time.perf_counter() - started)
+        elapsed = time.perf_counter() - started
+        timings.append(elapsed)
+        generate.last_seconds = round(elapsed, 3)
         return tokenizer.decode(out[0][ids.shape[1]:], skip_special_tokens=True).strip()
 
     generate.timings = timings

@@ -3,7 +3,7 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from evaldash import dashboard, dataset, importers, run as runmod, scorers
+from evaldash import baselines, dashboard, dataset, importers, run as runmod, scorers
 
 
 class ScorerTests(unittest.TestCase):
@@ -88,6 +88,115 @@ class RunTests(unittest.TestCase):
             document = runmod.run(self.rows(), lambda p: 'Answer: 4', model='stub')
             runmod.save(document, path)
             self.assertEqual(runmod.load(path)['model'], 'stub')
+
+
+class BaselineTests(unittest.TestCase):
+    def rows(self, count=3):
+        return [{'id': 'i%d' % i, 'question': 'A bag has %d sweets and 2 are eaten.' % (i + 5),
+                 'answer': 7} for i in range(count)]
+
+    def test_zero_always_answers_zero_in_format(self):
+        generate, settings = baselines.get('zero')
+        self.assertEqual(generate('anything'), 'Answer: 0')
+        self.assertEqual(settings['backend'], 'baseline')
+
+    def test_last_number_copies_the_last_number_in_the_question(self):
+        generate, _ = baselines.get('last-number')
+        self.assertEqual(generate(runmod.build_prompt('A bag has 12 sweets, 3 eaten, 1 gift.')),
+                         'Answer: 1')
+        self.assertEqual(generate(runmod.build_prompt('no digits here')), 'Answer: 0')
+
+    def test_unknown_baseline_is_rejected(self):
+        with self.assertRaises(ValueError):
+            baselines.get('oracle')
+
+    def test_a_baseline_run_records_and_scores(self):
+        generate, settings = baselines.get('zero')
+        document = runmod.run(self.rows(), generate, model='baseline:zero',
+                              settings=settings, dataset_name='tiny')
+        self.assertEqual(document['summary']['items'], 3)
+        self.assertEqual(document['summary']['format_rate'], 1.0)
+        self.assertEqual(document['records'][0]['output'], 'Answer: 0')
+
+
+class TimingTests(unittest.TestCase):
+    def rows(self, count=3):
+        return [{'id': 'i%d' % i, 'question': 'q%d' % i, 'answer': i} for i in range(count)]
+
+    def timed(self, seconds):
+        def generate(prompt):
+            generate.last_seconds = seconds
+            return 'Answer: 0'
+        return generate
+
+    def test_each_record_keeps_its_own_time(self):
+        document = runmod.run(self.rows(), self.timed(0.5), model='stub', dataset_name='tiny')
+        self.assertEqual([record['seconds'] for record in document['records']], [0.5, 0.5, 0.5])
+        self.assertEqual(document['settings']['mean_seconds_per_item'], 0.5)
+
+    def test_a_generator_without_timings_records_none(self):
+        document = runmod.run(self.rows(), lambda prompt: 'Answer: 0', model='stub',
+                              dataset_name='tiny')
+        self.assertNotIn('seconds', document['records'][0])
+        self.assertNotIn('mean_seconds_per_item', document['settings'])
+
+    def test_the_mean_covers_records_from_before_a_resume(self):
+        rows = self.rows(4)
+        first = self.timed(1.0)
+        saved = []
+        calls = {'n': 0}
+
+        def flaky(prompt):
+            calls['n'] += 1
+            if calls['n'] > 2:
+                raise RuntimeError('interrupted')
+            flaky.last_seconds = 1.0
+            return 'Answer: 0'
+
+        with self.assertRaises(RuntimeError):
+            runmod.run(rows, flaky, model='stub', dataset_name='tiny',
+                       on_records=lambda records: saved.append(list(records)))
+        partial = runmod.document(rows, saved[-1], model='stub', dataset_name='tiny')
+        finished = runmod.resume(partial, rows, self.timed(2.0))
+        self.assertEqual(finished['settings']['mean_seconds_per_item'], 1.5)
+
+
+class ResumeTests(unittest.TestCase):
+    def rows(self, count=4):
+        return [{'id': 'i%d' % i, 'question': 'question %d' % i, 'answer': i} for i in range(count)]
+
+    def test_partial_run_resumes_to_the_same_document(self):
+        rows = self.rows()
+        calls = {'n': 0}
+
+        def flaky(prompt):
+            calls['n'] += 1
+            if calls['n'] > 2:
+                raise RuntimeError('interrupted')
+            return 'Answer: 0'
+
+        saved = []
+        with self.assertRaises(RuntimeError):
+            runmod.run(rows, flaky, model='stub', dataset_name='tiny',
+                       on_records=lambda records: saved.append(list(records)))
+        self.assertEqual(len(saved), 2)
+        partial = runmod.document(rows, saved[-1], model='stub', dataset_name='tiny')
+
+        finished = runmod.resume(partial, rows, lambda prompt: 'Answer: 0')
+        complete = runmod.run(rows, lambda prompt: 'Answer: 0', model='stub', dataset_name='tiny')
+        self.assertEqual(finished['records'], complete['records'])
+        self.assertEqual(finished['summary'], complete['summary'])
+        self.assertEqual([record['id'] for record in finished['records']],
+                         ['i0', 'i1', 'i2', 'i3'])
+
+    def test_resume_rejects_records_outside_the_dataset(self):
+        rows = self.rows(2)
+        partial = runmod.document(rows, [{'id': 'zzz', 'question': 'q', 'prompt': 'p',
+                                          'gold': 1, 'output': 'Answer: 1',
+                                          'score': scorers.score_one('Answer: 1', 1)}],
+                                  model='stub', dataset_name='tiny')
+        with self.assertRaises(ValueError):
+            runmod.resume(partial, rows, lambda prompt: 'Answer: 0')
 
 
 class Gsm8kImportTests(unittest.TestCase):
