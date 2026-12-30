@@ -145,10 +145,12 @@ def render_index(documents):
     parts += ['</tbody></table>',
               '<h2>Datasets</h2>',
               '<p class="muted">data/arith-20.jsonl was written by me as a smoke test, so it '
-              'measures the pipeline more than the model. data/gsm8k-test-20.jsonl is 20 items '
-              'from the public GSM8K test split (MIT), chosen by content hash; its provenance '
-              'file records the source hash and the selection rule so the subset can be '
-              'rebuilt.</p>',
+              'measures the pipeline more than the model. data/gsm8k-test-20.jsonl and '
+              'data/gsm8k-test-100.jsonl are 20 and 100 items from the public GSM8K test split '
+              '(MIT), chosen by content hash; each provenance file records the source hash and '
+              'the selection rule so the subset can be rebuilt. The baseline rows need no '
+              'model: they answer with a fixed rule, and they are what a score has to beat to '
+              'mean anything.</p>',
               '<h2>What this does not tell you</h2>',
               '<p class="muted">Small models, small subsets, exact-match scoring on tasks with a '
               'single right answer. It says nothing about open-ended quality, and a larger '
@@ -161,7 +163,10 @@ def write_site(run_paths, out_dir):
     """Write index.html plus one page per run. Returns the paths written."""
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
-    pairs = [(_slug(path), _load(path)) for path in run_paths]
+    pairs = sorted(((_slug(path), _load(path)) for path in run_paths),
+                   key=lambda pair: (pair[1]['model'].startswith('baseline:'),
+                                     pair[1]['dataset']['name'],
+                                     pair[1]['model']))
     written = []
     for slug, document in pairs:
         page = out / ('run-%s.html' % slug)
