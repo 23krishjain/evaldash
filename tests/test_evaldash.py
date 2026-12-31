@@ -393,6 +393,18 @@ class IndexTests(unittest.TestCase):
         self.assertEqual(names, ['index.html', 'run-one.html', 'run-two.html'])
         self.assertTrue(all(path.exists() for path in written))
 
+    def test_write_site_drops_a_page_for_a_withdrawn_run(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        run = Path(tmp.name) / 'one.json'
+        runmod.save(self.document(), run)
+        out = Path(tmp.name) / 'docs'
+        dashboard.write_site([run], out)
+        stale = out / 'run-gone.html'
+        stale.write_text('old page')
+        dashboard.write_site([run], out)
+        self.assertFalse(stale.exists())
+
 
 class DashboardTests(unittest.TestCase):
     def document(self, output='Answer: 4'):

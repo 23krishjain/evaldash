@@ -217,6 +217,12 @@ def write_site(run_paths, out_dir):
     index = out / 'index.html'
     index.write_text(render_index(pairs))
     written.append(index)
+    # drop pages for runs that are no longer here, so the site cannot keep
+    # publishing a run that was withdrawn
+    keep = {path.name for path in written}
+    for stale in out.glob('run-*.html'):
+        if stale.name not in keep:
+            stale.unlink()
     return written
 
 
