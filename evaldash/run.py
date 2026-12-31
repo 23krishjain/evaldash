@@ -18,24 +18,33 @@ from . import scorers
 PROMPT = ('Solve the problem. Reply with one short line of working, then a final line '
           'that says exactly: Answer: <number>')
 
+CHOICE_PROMPT = ('Choose the correct option. Reply with one short line of reasoning, then a '
+                 'final line that says exactly: Answer: <letter>')
+
 
 def dataset_digest(rows):
     payload = json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()
     return hashlib.sha256(payload).hexdigest()
 
 
-def build_prompt(question):
-    return PROMPT + '\n\n' + question
+def build_prompt(question, options=None):
+    if options is None:
+        return PROMPT + '\n\n' + question
+    from .dataset import LETTERS
+    lines = ['%s. %s' % (LETTERS[index], option) for index, option in enumerate(options)]
+    return CHOICE_PROMPT + '\n\n' + question + '\n' + '\n'.join(lines)
 
 
-def _record(row, generate):
-    prompt = build_prompt(row['question'])
+def _record(row, generate, task='number'):
+    prompt = build_prompt(row['question'], row.get('options'))
     output = generate(prompt)
     if not isinstance(output, str):
         raise ValueError('generate must return a string')
     record = {'id': row['id'], 'question': row['question'], 'prompt': prompt,
               'gold': row['answer'], 'output': output,
-              'score': scorers.score_one(output, row['answer'])}
+              'score': scorers.score_one_any(output, row['answer'], task)}
+    if row.get('options'):
+        record['options'] = list(row['options'])
     seconds = getattr(generate, 'last_seconds', None)
     if isinstance(seconds, (int, float)):
         record['seconds'] = round(float(seconds), 3)
@@ -57,17 +66,20 @@ def mean_seconds(records):
 def document(rows, records, *, model, settings=None, dataset_name='', max_new_tokens=96,
              created_at=None):
     """Assemble a run document from records; the summary is recomputed, never stored."""
+    from .dataset import task_of
     settings = dict(settings or {})
     mean = mean_seconds(records)
     if mean is not None:
         settings['mean_seconds_per_item'] = mean
-    return {'model': model,
+    task = task_of(rows)
+    return {'task': task,
+            'model': model,
             'settings': dict(settings, max_new_tokens=max_new_tokens),
             'dataset': {'name': dataset_name, 'sha256': dataset_digest(rows),
                         'items': len(rows)},
             'created_at': created_at or datetime.now(timezone.utc).isoformat(timespec='seconds'),
             'prompt_template': PROMPT,
-            'summary': scorers.summarise(records),
+            'summary': scorers.summarise(records, task),
             'records': records}
 
 
@@ -80,9 +92,11 @@ def run(rows, generate, *, model, settings=None, dataset_name='', max_new_tokens
     """
     if not callable(generate):
         raise ValueError('generate must be callable')
+    from .dataset import task_of
+    task = task_of(rows)
     records = []
     for index, row in enumerate(rows, 1):
-        records.append(_record(row, generate))
+        records.append(_record(row, generate, task))
         if progress is not None:
             progress(index, len(rows))
         if on_records is not None:
@@ -99,6 +113,8 @@ def resume(previous, rows, generate, *, progress=None, on_records=None):
     """
     if not callable(generate):
         raise ValueError('generate must be callable')
+    from .dataset import task_of
+    task = task_of(rows)
     kept = {record['id']: record for record in previous['records']}
     unknown = set(kept) - {row['id'] for row in rows}
     if unknown:
@@ -108,7 +124,7 @@ def resume(previous, rows, generate, *, progress=None, on_records=None):
     for row in rows:
         if row['id'] in kept:
             continue
-        kept[row['id']] = _record(row, generate)
+        kept[row['id']] = _record(row, generate, task)
         done += 1
         if progress is not None:
             progress(done, len(rows))

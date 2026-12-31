@@ -28,7 +28,13 @@ def last_number(prompt):
     return 'Answer: %s' % found[-1].replace(',', '')
 
 
-STRATEGIES = {'zero': zero, 'last-number': last_number}
+def first_choice(_prompt):
+    """Pick option A every time. On a four-option question that is a 25% chance
+    floor, which is what a model has to beat for its score to mean anything."""
+    return 'Answer: A'
+
+
+STRATEGIES = {'zero': zero, 'last-number': last_number, 'first-choice': first_choice}
 
 
 def get(name):

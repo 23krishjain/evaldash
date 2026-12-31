@@ -36,6 +36,12 @@ def main(argv=None):
     p_imp.add_argument('--out', required=True)
     p_imp.add_argument('--provenance-out')
 
+    p_mc = sub.add_parser('import-mmlu', help='Turn a saved MMLU rows response into choice rows')
+    p_mc.add_argument('--source', required=True)
+    p_mc.add_argument('--count', type=int, default=100)
+    p_mc.add_argument('--out', required=True)
+    p_mc.add_argument('--provenance-out')
+
     p_cmp = sub.add_parser('compare', help='Print two runs side by side')
     p_cmp.add_argument('first')
     p_cmp.add_argument('second')
@@ -95,6 +101,19 @@ def main(argv=None):
         result = {'dataset': str(path), 'items': len(rows)}
         if args.provenance_out:
             facts = importers.provenance(args.source, path, args.count, 'MIT')
+            Path(args.provenance_out).write_text(json.dumps(facts, indent=1) + '\n')
+            result['provenance'] = args.provenance_out
+        print(json.dumps(result, indent=1))
+        return 0
+    if args.command == 'import-mmlu':
+        rows = importers.from_mmlu(args.source, args.count)
+        path = importers.write_jsonl(rows, args.out)
+        result = {'dataset': str(path), 'items': len(rows)}
+        if args.provenance_out:
+            facts = importers.provenance(args.source, path, args.count,
+                                         'MIT (cais/mmlu on Hugging Face)')
+            facts['source'] = ('https://datasets-server.huggingface.co/rows?dataset=cais/mmlu'
+                               '&config=high_school_mathematics&split=test')
             Path(args.provenance_out).write_text(json.dumps(facts, indent=1) + '\n')
             result['provenance'] = args.provenance_out
         print(json.dumps(result, indent=1))

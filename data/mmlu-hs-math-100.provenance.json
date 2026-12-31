@@ -1,0 +1,9 @@
+{
+ "source": "https://datasets-server.huggingface.co/rows?dataset=cais/mmlu&config=high_school_mathematics&split=test",
+ "license": "MIT (cais/mmlu on Hugging Face)",
+ "source_sha256": "7ae5ca55d9b1b1c5379ab3be20142109ee8807042c6d4d27c5a891eae9b5306b",
+ "source_items": 0,
+ "selection": "items sorted by sha256(question), first 100 kept",
+ "subset_items": 100,
+ "subset_sha256": "e4333d168a90a840d83880d6697b920b6b8112f692cddfe6001c0d41dc0663d3"
+}

@@ -32,6 +32,28 @@ def _pct(value):
     return '%.1f%%' % (100 * value)
 
 
+def _correct(summary):
+    """Right answers, whatever the task calls them. Older run files only have
+    the final_number_* names."""
+    for key in ('correct', 'final_number_correct', 'choice_correct'):
+        if key in summary:
+            return summary[key]
+    return 0
+
+
+def _accuracy(summary):
+    for key in ('accuracy', 'final_number_accuracy', 'choice_accuracy'):
+        if key in summary:
+            return summary[key]
+    return 0.0
+
+
+def _task(document):
+    if document.get('task'):
+        return document['task']
+    return 'choice' if document['records'] and 'options' in document['records'][0] else 'number'
+
+
 def _slug(path):
     return Path(path).stem
 
@@ -58,11 +80,13 @@ def render(document, index_href=None):
              '<p class="muted">One dataset, one model, one recorded run. '
              'Every score below is recomputable from the outputs on this page.</p>',
              '<p class="big">%s correct on %s</p>' % (
-                 _pct(summary['final_number_accuracy']),
+                 _pct(_accuracy(summary)),
                  esc(dataset['name'] or 'the dataset')),
-             '<p class="muted">%d of %d items had the right final number; '
-             '%s of outputs followed the requested format.</p>' % (
-                 summary['final_number_correct'], summary['items'],
+             '<p class="muted">%d of %d items %s; %s of outputs followed the '
+             'requested format.</p>' % (
+                 _correct(summary), summary['items'],
+                 'chose the right option' if _task(document) == 'choice'
+                 else 'had the right final number',
                  _pct(summary['format_rate'])),
              '<h2>Run</h2><dl>',
              '<dt>model</dt><dd>%s</dd>' % esc(document['model']),
@@ -72,21 +96,31 @@ def render(document, index_href=None):
                  esc(dataset['sha256'][:16] + '...')),
              '<dt>settings</dt><dd>%s</dd>' % esc(', '.join('%s=%s' % (k, v)
                                                             for k, v in sorted(settings.items()))),
-             '<dt>scoring</dt><dd>the last number in the output must equal the gold answer; '
-             'no judge model is involved</dd>',
+             '<dt>task</dt><dd>%s</dd>' % esc(_task(document)),
+             '<dt>scoring</dt><dd>%s; no judge model is involved</dd>' % (
+                 'the letter the model chose must equal the gold letter'
+                 if _task(document) == 'choice'
+                 else 'the last number in the output must equal the gold answer'),
              '</dl>', '<h2>Items</h2>',
              '<table><thead><tr><th>#</th><th>question</th><th>gold</th>'
              '<th>model output</th><th>scored</th></tr></thead><tbody>']
 
+    choice_task = _task(document) == 'choice'
     for index, record in enumerate(document['records'], 1):
-        correct = record['score']['final_number_correct']
+        score = record['score']
+        correct = score.get('choice_correct') if choice_task else score.get('final_number_correct')
+        got = score.get('choice') if choice_task else score.get('final_number')
+        question = esc(record['question'])
+        if record.get('options'):
+            question += '<ol type="A">%s</ol>' % ''.join(
+                '<li>%s</li>' % esc(option) for option in record['options'])
         parts.append('<tr><td class="num">%d</td><td>%s</td><td class="num">%s</td>'
                      '<td><pre>%s</pre></td><td class="num"><span class="%s">%s</span>'
                      '<br><span class="muted">%s</span></td></tr>' % (
-                         index, esc(record['question']), esc(str(record['gold'])),
+                         index, question, esc(str(record['gold'])),
                          esc(record['output']),
                          'ok' if correct else 'bad', 'correct' if correct else 'wrong',
-                         esc(str(record['score']['final_number']))))
+                         esc(str(got))))
 
     parts += ['</tbody></table>',
               '<h2>What this does not tell you</h2>',
@@ -136,9 +170,9 @@ def render_index(documents):
                          esc(slug), esc(document['model']),
                          esc(Path(document['dataset']['name'] or '(unnamed)').name),
                          summary['items'],
-                         'ok' if summary['final_number_correct'] else 'bad',
-                         summary['final_number_correct'], summary['items'],
-                         _pct(summary['final_number_accuracy']),
+                         'ok' if _correct(summary) else 'bad',
+                         _correct(summary), summary['items'],
+                         _pct(_accuracy(summary)),
                          _pct(summary['format_rate']),
                          '%.2f' % mean if isinstance(mean, (int, float)) else 'n/a',
                          esc(document['created_at'][:10])))

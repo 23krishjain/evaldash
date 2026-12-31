@@ -1,0 +1,355 @@
+{
+ "task": "choice",
+ "model": "Qwen/Qwen2.5-0.5B-Instruct",
+ "settings": {
+  "backend": "transformers",
+  "dtype": "bfloat16",
+  "decoding": "greedy",
+  "max_new_tokens": 64,
+  "device": "cpu",
+  "threads": 2,
+  "mean_seconds_per_item": 5.551
+ },
+ "dataset": {
+  "name": "data/mmlu-hs-math-100.jsonl",
+  "sha256": "18baad9f7ab4d67ae31e6a00deb3028eefb0b56c40dc5c21dbd22376c7a5c91f",
+  "items": 100
+ },
+ "created_at": "2026-12-31T14:40:25+00:00",
+ "prompt_template": "Solve the problem. Reply with one short line of working, then a final line that says exactly: Answer: <number>",
+ "summary": {
+  "task": "choice",
+  "items": 17,
+  "correct": 1,
+  "accuracy": 0.0588,
+  "format_ok": 1,
+  "format_rate": 0.0588,
+  "choice_correct": 1,
+  "choice_accuracy": 0.0588
+ },
+ "records": [
+  {
+   "id": "mmlu-test-001",
+   "question": "What is the range of the function $f(x) = \\frac{1}{1-x}$? Express your answer in interval notation.",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nWhat is the range of the function $f(x) = \\frac{1}{1-x}$? Express your answer in interval notation.\nA. (-\\infty,-1)\\cup (1,\\infty)\nB. (-\\infty,0)\\cup (0,\\infty)\nC. [-1,1]\nD. (-1,1)",
+   "gold": "B",
+   "output": "To determine the range of the function \\( f(x) = \\frac{1}{1-x} \\), we need to analyze its behavior and identify all possible values it can take.\n\n### Step 1: Analyze the Function\nThe given function is:\n\\[ f(x) = \\frac{1}{1-x",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "(-\\infty,-1)\\cup (1,\\infty)",
+    "(-\\infty,0)\\cup (0,\\infty)",
+    "[-1,1]",
+    "(-1,1)"
+   ],
+   "seconds": 5.367
+  },
+  {
+   "id": "mmlu-test-002",
+   "question": "Carlos Montado was born on Saturday, November 9, 2002. On what day of the week will Carlos be 706 days old? (Spell out the entire day of the week.)",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nCarlos Montado was born on Saturday, November 9, 2002. On what day of the week will Carlos be 706 days old? (Spell out the entire day of the week.)\nA. Friday\nB. Thursday\nC. Wednesday\nD. Tuesday",
+   "gold": "A",
+   "output": "To determine the day of the week for Carlos Montado's birthday in 2002, we need to calculate his age in terms of days and then find the corresponding day of the week.\n\n1. **Calculate Carlos's Age in Terms of Days:**\n   - Carlos is 706 days old.",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "Friday",
+    "Thursday",
+    "Wednesday",
+    "Tuesday"
+   ],
+   "seconds": 5.509
+  },
+  {
+   "id": "mmlu-test-003",
+   "question": "Eleven pencils cost as much as three pens. If seven pens cost $\\$ 9.24$, what is the cost, in cents, of one pencil?",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nEleven pencils cost as much as three pens. If seven pens cost $\\$ 9.24$, what is the cost, in cents, of one pencil?\nA. 11\nB. 33\nC. 36\nD. 52",
+   "gold": "C",
+   "output": "To solve this problem, we need to determine the cost of one pencil in cents and then convert it into dollars.\n\nFirst, let's find the cost of one pen:\n- We know that seven pens cost $9.24.\n- Therefore, the cost of one pen is:\n  \\[\n  \\text{",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "11",
+    "33",
+    "36",
+    "52"
+   ],
+   "seconds": 5.391
+  },
+  {
+   "id": "mmlu-test-004",
+   "question": "What is the largest factor of 54,321 that is less than 54,321?",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nWhat is the largest factor of 54,321 that is less than 54,321?\nA. 6\nB. 121\nC. 18107\nD. 54,320",
+   "gold": "C",
+   "output": "Answer: C\n\nReasoning:\n- The factors of 54,321 are all numbers from 1 to 54,321.\n- We need to find the largest factor less than 54,321.\n- Checking each option:\n\n  - A. 6: Factors",
+   "score": {
+    "choice": "C",
+    "choice_correct": true,
+    "format_ok": true
+   },
+   "options": [
+    "6",
+    "121",
+    "18107",
+    "54,320"
+   ],
+   "seconds": 5.375
+  },
+  {
+   "id": "mmlu-test-005",
+   "question": "Simplify $\\frac{k-3}{2} + 3k+1+\\frac{3k+1}{2}$.",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nSimplify $\\frac{k-3}{2} + 3k+1+\\frac{3k+1}{2}$.\nA. 3k+1\nB. 5k\nC. 3k\nD. 1",
+   "gold": "B",
+   "output": "To simplify the expression \\(\\frac{k-3}{2} + 3k+1+\\frac{3k+1}{2}\\), we will follow these steps:\n\n1. Combine the terms involving \\(k\\).\n2. Simplify the constant term.\n\nLet's start with the given expression:\n\\[",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "3k+1",
+    "5k",
+    "3k",
+    "1"
+   ],
+   "seconds": 5.355
+  },
+  {
+   "id": "mmlu-test-006",
+   "question": "If $f(x) = 8x^3 - 6x^2 - 4x + 5$, find the value of $f( -2)$.",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nIf $f(x) = 8x^3 - 6x^2 - 4x + 5$, find the value of $f( -2)$.\nA. 5\nB. -75\nC. -64\nD. -24",
+   "gold": "B",
+   "output": "To solve for \\( f(-2) \\) where \\( f(x) = 8x^3 - 6x^2 - 4x + 5 \\), we will substitute \\( x = -2 \\) into the function and simplify step-by-step.\n\n1. Start with the given function:",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "5",
+    "-75",
+    "-64",
+    "-24"
+   ],
+   "seconds": 5.931
+  },
+  {
+   "id": "mmlu-test-007",
+   "question": "An ant crawls straight from $(-4,6)$ to the origin, and then continues straight on to $(4,3)$. How far does it travel?",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nAn ant crawls straight from $(-4,6)$ to the origin, and then continues straight on to $(4,3)$. How far does it travel?\nA. 16\nB. 2\\sqrt{2}\nC. 5\nD. 5+2\\sqrt{13}",
+   "gold": "D",
+   "output": "To determine how far the ant travels, we need to calculate the distance between two points in a coordinate plane. The formula for the distance \\(d\\) between two points \\((x_1, y_1)\\) and \\((x_2, y_2)\\) is given by:\n\n\\[ d = \\",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "16",
+    "2\\sqrt{2}",
+    "5",
+    "5+2\\sqrt{13}"
+   ],
+   "seconds": 5.965
+  },
+  {
+   "id": "mmlu-test-008",
+   "question": "What is the greatest possible quotient of any two distinct members of the set $\\{\\frac{2}{5}, \\frac{1}{2},5,10\\}$? Specifically, we wish to maximize $\\frac{x}{y}$, where $x$ and $y$ are chosen from the previous set.",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nWhat is the greatest possible quotient of any two distinct members of the set $\\{\\frac{2}{5}, \\frac{1}{2},5,10\\}$? Specifically, we wish to maximize $\\frac{x}{y}$, where $x$ and $y$ are chosen from the previous set.\nA. 5\nB. 10\nC. 20\nD. 25",
+   "gold": "D",
+   "output": "To find the greatest possible quotient of any two distinct members of the set \\(\\left\\{\\frac{2}{5}, \\frac{1}{2}, 5, 10\\right\\}\\), we need to compare each pair of numbers and determine which pair gives the largest quotient.\n\nFirst, let's",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "5",
+    "10",
+    "20",
+    "25"
+   ],
+   "seconds": 5.85
+  },
+  {
+   "id": "mmlu-test-009",
+   "question": "What is the sum of all positive integer values of $n$ such that $n^2$ is a factor of $1200$?",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nWhat is the sum of all positive integer values of $n$ such that $n^2$ is a factor of $1200$?\nA. 42\nB. 12\nC. 36\nD. 39",
+   "gold": "A",
+   "output": "To determine the sum of all positive integer values of \\( n \\) such that \\( n^2 \\) is a factor of 1200, we first need to find the prime factorization of 1200.\n\nThe prime factorization of 1200 is:\n\\[ 12",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "42",
+    "12",
+    "36",
+    "39"
+   ],
+   "seconds": 5.244
+  },
+  {
+   "id": "mmlu-test-010",
+   "question": "If an equilateral triangle has a side of length 8, what will be the area of a square that has the same perimeter as this triangle?",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nIf an equilateral triangle has a side of length 8, what will be the area of a square that has the same perimeter as this triangle?\nA. 9\nB. 16\nC. 36\nD. 49",
+   "gold": "C",
+   "output": "To determine the area of a square with the same perimeter as an equilateral triangle with a side length of 8, we need to follow these steps:\n\n1. **Calculate the perimeter of the equilateral triangle:**\n   An equilateral triangle has all sides equal. Therefore, if each side is 8 units long",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "9",
+    "16",
+    "36",
+    "49"
+   ],
+   "seconds": 5.495
+  },
+  {
+   "id": "mmlu-test-011",
+   "question": "John has five children. What is the probability that at least half of them are girls? (We can assume a boy is equally likely to be born as is a girl, and vice-versa.)",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nJohn has five children. What is the probability that at least half of them are girls? (We can assume a boy is equally likely to be born as is a girl, and vice-versa.)\nA. \\frac{1}{2}\nB. \\frac{1}{4}\nC. \\frac{1}{8}\nD. \\frac{3}{5}",
+   "gold": "A",
+   "output": "To determine the probability that at least half of John's five children are girls, we need to consider the possible outcomes where more than 3 out of his five children are girls.\n\nLet's break it down step-by-step:\n\n1. **Total number of possible outcomes**: Each child can either be a boy or a girl",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "\\frac{1}{2}",
+    "\\frac{1}{4}",
+    "\\frac{1}{8}",
+    "\\frac{3}{5}"
+   ],
+   "seconds": 5.852
+  },
+  {
+   "id": "mmlu-test-012",
+   "question": "Find all positive values of $c$ so that the inequality $x^2-6x+c<0$ has real solutions for $x$. Express your answer in interval notation.",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nFind all positive values of $c$ so that the inequality $x^2-6x+c<0$ has real solutions for $x$. Express your answer in interval notation.\nA. (0, 9)\nB. (1, 1)\nC. (6, 0)\nD. (6, 6)",
+   "gold": "A",
+   "output": "To determine the range of \\( c \\) such that the quadratic inequality \\( x^2 - 6x + c < 0 \\) has real solutions for \\( x \\), we need to analyze the discriminant of the corresponding quadratic equation.\n\nThe general form of a quadratic equation is \\( ax^2 + bx",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "(0, 9)",
+    "(1, 1)",
+    "(6, 0)",
+    "(6, 6)"
+   ],
+   "seconds": 5.657
+  },
+  {
+   "id": "mmlu-test-013",
+   "question": "Mr. Patrick is preparing a five-question true-false quiz for his class. He flips a coin before writing the first question. If it is heads, he writes a true statement and if it is tails, he writes a false statement. He continues this until all five statements are written. What is the probability that the correct sequence of answers is TFTFT ? Express your answer as a common fraction.",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nMr. Patrick is preparing a five-question true-false quiz for his class. He flips a coin before writing the first question. If it is heads, he writes a true statement and if it is tails, he writes a false statement. He continues this until all five statements are written. What is the probability that the correct sequence of answers is TFTFT ? Express your answer as a common fraction.\nA. \\frac{1}{6}\nB. \\frac{1}{64}\nC. \\frac{1}{32}\nD. \\frac{1}{2}",
+   "gold": "C",
+   "output": "To determine the probability that Mr. Patrick's sequence of five true-false statements is \"TFTFT,\" we need to understand the structure of the sequence and how many possible sequences there are.\n\nThe sequence \"TFTFT\" consists of 5 true statements followed by 5 false statements. The total number of possible",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "\\frac{1}{6}",
+    "\\frac{1}{64}",
+    "\\frac{1}{32}",
+    "\\frac{1}{2}"
+   ],
+   "seconds": 5.299
+  },
+  {
+   "id": "mmlu-test-014",
+   "question": "Alex needs to borrow $\\$10,\\!000$ from the bank. The bank gives him two options. 1. A ten-year loan with an annual interest rate of $10\\%$ compounded quarterly, with the condition that at the end of 5 years, Alex must make a payment equal to half of what he owes. The other half continues to accrue interest, and at the end of the ten years, Alex will pay off the remaining balance. 2. A ten-year loan with a simple annual interest rate of $12\\%$, with just one lump-sum payment at the end of the ten years. Find the positive difference between the total amounts Alex has to pay back under the two schemes. Round your answer to the nearest dollar.",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nAlex needs to borrow $\\$10,\\!000$ from the bank. The bank gives him two options. 1. A ten-year loan with an annual interest rate of $10\\%$ compounded quarterly, with the condition that at the end of 5 years, Alex must make a payment equal to half of what he owes. The other half continues to accrue interest, and at the end of the ten years, Alex will pay off the remaining balance. 2. A ten-year loan with a simple annual interest rate of $12\\%$, with just one lump-sum payment at the end of the ten years. Find the positive difference between the total amounts Alex has to pay back under the two schemes. Round your answer to the nearest dollar.\nA. 16401\nB. 16400\nC. 382\nD. 383",
+   "gold": "C",
+   "output": "To solve this problem, we need to calculate the total amount Alex would owe under both loan options and find the positive difference between these amounts.\n\n### Option 1: Ten-Year Loan with Compounded Quarterly\n\n1. **Calculate the monthly interest rate**: \n   \\[\n   r = \\frac{10\\%",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "16401",
+    "16400",
+    "382",
+    "383"
+   ],
+   "seconds": 5.679
+  },
+  {
+   "id": "mmlu-test-015",
+   "question": "The sum $1^2 + 2^2 + 3^2 + 4^2 + \\cdots + n^2 = n(n+1)(2n+1) \\div 6$. What is the value of $21^2 + 22^2 + \\cdots + 40^2$?",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nThe sum $1^2 + 2^2 + 3^2 + 4^2 + \\cdots + n^2 = n(n+1)(2n+1) \\div 6$. What is the value of $21^2 + 22^2 + \\cdots + 40^2$?\nA. 41\nB. 22140\nC. 19270\nD. 2870",
+   "gold": "C",
+   "output": "To solve the problem, we need to find the value of \\(21^2 + 22^2 + \\cdots + 40^2\\). We will use the formula for the sum of squares of the first \\(n\\) natural numbers:\n\n\\[ S_n = \\frac{n(n+1",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "41",
+    "22140",
+    "19270",
+    "2870"
+   ],
+   "seconds": 5.412
+  },
+  {
+   "id": "mmlu-test-016",
+   "question": "Factor $36-9x^2$.",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nFactor $36-9x^2$.\nA. (6-3x)(6+3x)\nB. (-3x+6)(3x+6)\nC. 9(2-x)(2+x)\nD. 3(2+x)^2",
+   "gold": "C",
+   "output": "To factor \\(36 - 9x^2\\), we start by recognizing that it is a difference of squares. The general form for factoring a difference of squares is \\(a^2 - b^2 = (a + b)(a - b)\\).\n\nHere, we can rewrite \\(36 -",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "(6-3x)(6+3x)",
+    "(-3x+6)(3x+6)",
+    "9(2-x)(2+x)",
+    "3(2+x)^2"
+   ],
+   "seconds": 5.396
+  },
+  {
+   "id": "mmlu-test-017",
+   "question": "How many positive 4-digit integers have only odd digits?",
+   "prompt": "Choose the correct option. Reply with one short line of reasoning, then a final line that says exactly: Answer: <letter>\n\nHow many positive 4-digit integers have only odd digits?\nA. 100\nB. 999\nC. 625\nD. 500",
+   "gold": "C",
+   "output": "To determine how many positive 4-digit integers have only odd digits, we need to consider the constraints and possibilities for each digit in the number.\n\n1. **First Digit (Tens Place):** Since it must be a positive integer, the first digit can be any odd digit from 1 to 9. Therefore",
+   "score": {
+    "choice": null,
+    "choice_correct": false,
+    "format_ok": false
+   },
+   "options": [
+    "100",
+    "999",
+    "625",
+    "500"
+   ],
+   "seconds": 5.592
+  }
+ ]
+}

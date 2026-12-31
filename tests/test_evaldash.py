@@ -90,10 +90,123 @@ class RunTests(unittest.TestCase):
             self.assertEqual(runmod.load(path)['model'], 'stub')
 
 
+class ChoiceTests(unittest.TestCase):
+    def test_choice_from_output_prefers_the_answer_line(self):
+        self.assertEqual(scorers.choice_from_output('B is tempting. Answer: C'), 'C')
+        self.assertEqual(scorers.choice_from_output('Answer: (D)'), 'D')
+        self.assertEqual(scorers.choice_from_output('no answer here'), None)
+        self.assertEqual(scorers.choice_from_output('then A then B'), 'B')
+
+    def test_score_choice(self):
+        good = scorers.score_choice('Answer: B', 'B')
+        self.assertTrue(good['choice_correct'])
+        self.assertTrue(good['format_ok'])
+        bad = scorers.score_choice('Answer: A', 'B')
+        self.assertFalse(bad['choice_correct'])
+        silent = scorers.score_choice('B', 'B')
+        self.assertFalse(silent['format_ok'])
+
+    def test_choice_summary_uses_choice_keys(self):
+        records = [{'score': scorers.score_choice('Answer: A', 'A')},
+                   {'score': scorers.score_choice('Answer: A', 'B')}]
+        summary = scorers.summarise(records, 'choice')
+        self.assertEqual((summary['task'], summary['correct'], summary['items']), ('choice', 1, 2))
+        self.assertEqual(summary['accuracy'], 0.5)
+
+    def test_choice_dataset_validates_letters(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / 'c.jsonl'
+        good = {'id': 'a', 'question': 'pick one', 'options': ['x', 'y'], 'answer': 'b'}
+        path.write_text(json.dumps(good) + '\n')
+        rows = dataset.load(path)
+        self.assertEqual((rows[0]['options'], rows[0]['answer']), (['x', 'y'], 'B'))
+        self.assertEqual(dataset.task_of(rows), 'choice')
+
+        for broken in ({'answer': 'C'}, {'answer': 1}, {'options': ['only one'], 'answer': 'A'},
+                       {'options': ['x', ''], 'answer': 'A'}):
+            row = dict(good, **broken)
+            path.write_text(json.dumps(row) + '\n')
+            with self.assertRaises(ValueError):
+                dataset.load(path)
+
+    def test_a_mixed_dataset_is_rejected(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / 'm.jsonl'
+        path.write_text(json.dumps({'id': 'a', 'question': 'q', 'answer': 3}) + '\n' +
+                        json.dumps({'id': 'b', 'question': 'q', 'options': ['x', 'y'],
+                                    'answer': 'A'}) + '\n')
+        with self.assertRaises(ValueError):
+            dataset.load(path)
+
+    def test_choice_prompt_lists_lettered_options(self):
+        prompt = runmod.build_prompt('pick', ['first', 'second'])
+        self.assertIn('A. first', prompt)
+        self.assertIn('B. second', prompt)
+        self.assertIn('Answer: <letter>', prompt)
+
+    def test_choice_run_records_options_and_letters(self):
+        rows = [{'id': 'a', 'question': 'pick', 'options': ['x', 'y'], 'answer': 'B'}]
+        document = runmod.run(rows, lambda prompt: 'Answer: B', model='stub',
+                              dataset_name='tiny')
+        self.assertEqual(document['task'], 'choice')
+        self.assertEqual(document['records'][0]['gold'], 'B')
+        self.assertEqual(document['records'][0]['options'], ['x', 'y'])
+        self.assertEqual(document['summary']['correct'], 1)
+
+    def test_choice_page_shows_the_options(self):
+        rows = [{'id': 'a', 'question': 'pick', 'options': ['x', 'y'], 'answer': 'B'}]
+        page = dashboard.render(runmod.run(rows, lambda prompt: 'Answer: A',
+                                           model='stub', dataset_name='tiny'))
+        self.assertIn('<li>x</li>', page)
+        self.assertIn('chose the right option', page)
+        self.assertIn('harness, not a leaderboard', page)
+
+
+class MmluImportTests(unittest.TestCase):
+    def source(self, count=3):
+        rows = [{'row': {'question': 'q%d?' % i, 'choices': ['a', 'b', 'c', 'd'],
+                         'answer': i % 4}} for i in range(count)]
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / 'rows.json'
+        path.write_text(json.dumps({'rows': rows}))
+        return path
+
+    def test_maps_index_to_letter_and_is_repeatable(self):
+        path = self.source(6)
+        first = importers.from_mmlu(path, 3)
+        self.assertEqual(first, importers.from_mmlu(path, 3))
+        self.assertEqual(len(first), 3)
+        for row in first:
+            self.assertEqual(len(row['options']), 4)
+            self.assertIn(row['answer'], 'ABCD')
+
+    def test_rejects_a_bad_answer_index(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        path = Path(tmp.name) / 'rows.json'
+        path.write_text(json.dumps({'rows': [{'row': {'question': 'q', 'choices': ['a', 'b'],
+                                                      'answer': 5}}]}))
+        with self.assertRaises(ValueError):
+            importers.from_mmlu(path, 1)
+
+    def test_shipped_mmlu_subset_is_valid(self):
+        root = Path(__file__).resolve().parents[1]
+        rows = dataset.load(root / 'data/mmlu-hs-math-100.jsonl')
+        self.assertEqual(len(rows), 100)
+        self.assertEqual(dataset.task_of(rows), 'choice')
+
+
 class BaselineTests(unittest.TestCase):
     def rows(self, count=3):
         return [{'id': 'i%d' % i, 'question': 'A bag has %d sweets and 2 are eaten.' % (i + 5),
                  'answer': 7} for i in range(count)]
+
+    def test_first_choice_picks_a(self):
+        generate, _ = baselines.get('first-choice')
+        self.assertEqual(generate('anything'), 'Answer: A')
 
     def test_zero_always_answers_zero_in_format(self):
         generate, settings = baselines.get('zero')
