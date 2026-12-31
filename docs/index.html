@@ -32,7 +32,7 @@ dt{color:#555}
 <tr><td><a href="run-baseline-first-choice-mmluhsmath50.html">baseline:first-choice</a></td><td>mmlu-hs-math-100.jsonl (50 items)</td><td class="num"><span class="ok">12/50 (24.0%)</span></td><td class="num">100.0%</td><td class="num">0.00</td><td class="num">2026-12-31</td></tr>
 </tbody></table>
 <h2>Datasets</h2>
-<p class="muted">data/arith-20.jsonl was written by me as a smoke test, so it measures the pipeline more than the model. data/gsm8k-test-20.jsonl and data/gsm8k-test-100.jsonl are 20 and 100 items from the public GSM8K test split (MIT), chosen by content hash; each provenance file records the source hash and the selection rule so the subset can be rebuilt. The baseline rows need no model: they answer with a fixed rule, and they are what a score has to beat to mean anything.</p>
+<p class="muted">data/arith-20.jsonl was written by me as a smoke test, so it measures the pipeline more than the model. data/gsm8k-test-20.jsonl and data/gsm8k-test-100.jsonl are 20 and 100 items from the public GSM8K test split (MIT), chosen by content hash; each provenance file records the source hash and the selection rule so the subset can be rebuilt. data/mmlu-hs-math-100.jsonl is 100 multiple-choice items from MMLU (high-school mathematics, MIT), fetched from the public Hugging Face datasets server and chosen the same way. The baseline rows need no model: they answer with a fixed rule, and they are what a score has to beat to mean anything.</p>
 <h2>What this does not tell you</h2>
 <p class="muted">Small models, small subsets, exact-match scoring on tasks with a single right answer. It says nothing about open-ended quality, and a larger model or the full test split would move these numbers.</p>
 </body></html>

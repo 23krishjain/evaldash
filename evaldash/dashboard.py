@@ -189,7 +189,10 @@ def render_index(documents):
               'measures the pipeline more than the model. data/gsm8k-test-20.jsonl and '
               'data/gsm8k-test-100.jsonl are 20 and 100 items from the public GSM8K test split '
               '(MIT), chosen by content hash; each provenance file records the source hash and '
-              'the selection rule so the subset can be rebuilt. The baseline rows need no '
+              'the selection rule so the subset can be rebuilt. data/mmlu-hs-math-100.jsonl '
+              'is 100 multiple-choice items from MMLU (high-school mathematics, MIT), fetched '
+              'from the public Hugging Face datasets server and chosen the same way. The '
+              'baseline rows need no '
               'model: they answer with a fixed rule, and they are what a score has to beat to '
               'mean anything.</p>',
               '<h2>What this does not tell you</h2>',
