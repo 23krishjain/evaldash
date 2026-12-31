@@ -145,6 +145,11 @@ def render_index(documents):
     run's own page so the front page stays readable as runs accumulate.
     """
     esc = html.escape
+    documents = sorted(documents,
+                       key=lambda pair: (not pair[1].get('complete', True),
+                                         pair[1]['model'].startswith('baseline:'),
+                                         pair[1]['dataset']['name'],
+                                         pair[1]['model']))
     items = sum(document['dataset']['items'] for _, document in documents)
     datasets = sorted({document['dataset']['name'] or '(unnamed)'
                        for _, document in documents})
