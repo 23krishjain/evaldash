@@ -73,6 +73,7 @@ def document(rows, records, *, model, settings=None, dataset_name='', max_new_to
         settings['mean_seconds_per_item'] = mean
     task = task_of(rows)
     return {'task': task,
+            'complete': len(records) == len(rows),
             'model': model,
             'settings': dict(settings, max_new_tokens=max_new_tokens),
             'dataset': {'name': dataset_name, 'sha256': dataset_digest(rows),

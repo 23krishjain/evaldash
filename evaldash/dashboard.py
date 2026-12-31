@@ -164,8 +164,9 @@ def render_index(documents):
         summary = document['summary']
         settings = document.get('settings', {})
         mean = settings.get('mean_seconds_per_item')
+        complete = document.get('complete', True)
         parts.append('<tr><td><a href="run-%s.html">%s</a></td><td>%s (%d items)</td>'
-                     '<td class="num"><span class="%s">%d/%d (%s)</span></td>'
+                     '<td class="num"><span class="%s">%d/%d (%s)%s</span></td>'
                      '<td class="num">%s</td><td class="num">%s</td><td class="num">%s</td></tr>' % (
                          esc(slug), esc(document['model']),
                          esc(Path(document['dataset']['name'] or '(unnamed)').name),
@@ -173,6 +174,7 @@ def render_index(documents):
                          'ok' if _correct(summary) else 'bad',
                          _correct(summary), summary['items'],
                          _pct(_accuracy(summary)),
+                         '' if complete else ', incomplete',
                          _pct(summary['format_rate']),
                          '%.2f' % mean if isinstance(mean, (int, float)) else 'n/a',
                          esc(document['created_at'][:10])))
@@ -198,7 +200,8 @@ def write_site(run_paths, out_dir):
     out = Path(out_dir)
     out.mkdir(parents=True, exist_ok=True)
     pairs = sorted(((_slug(path), _load(path)) for path in run_paths),
-                   key=lambda pair: (pair[1]['model'].startswith('baseline:'),
+                   key=lambda pair: (not pair[1].get('complete', True),
+                                     pair[1]['model'].startswith('baseline:'),
                                      pair[1]['dataset']['name'],
                                      pair[1]['model']))
     written = []

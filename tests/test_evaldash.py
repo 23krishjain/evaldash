@@ -372,6 +372,13 @@ class IndexTests(unittest.TestCase):
         self.assertIn('run-tiny.html', page)
         self.assertIn('1/1 (100.0%)', page)
 
+    def test_a_partial_run_is_marked_and_sorted_last(self):
+        whole = self.document('stub/whole')
+        part = dict(self.document('stub/part'), complete=False)
+        page = dashboard.render_index([('part', part), ('whole', whole)])
+        self.assertIn('incomplete', page)
+        self.assertLess(page.index('stub/whole'), page.index('stub/part'))
+
     def test_write_site_writes_one_page_per_run(self):
         tmp = tempfile.TemporaryDirectory()
         self.addCleanup(tmp.cleanup)
