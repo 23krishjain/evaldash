@@ -72,10 +72,10 @@ def render(document, index_href=None):
              '<h1>evaldash</h1>',
              '<p class="muted"><a href="%s">all runs</a></p>' % (index_href or 'index.html'),
              '<p class="framing">This is a harness, not a leaderboard. It runs one small '
-             'model on a CPU with no paid API, on a %d-item set written as a smoke test, and '
-             'what it demonstrates is the pipeline from dataset through run to per-item '
-             'outputs to a score anyone can recompute. The number below is that pipeline\'s '
-             'output on this dataset, not a claim about model quality.</p>'
+             'model on a CPU with no paid API, on a set of %d items, and what it '
+             'demonstrates is the pipeline from dataset through run to per-item outputs to a '
+             'score anyone can recompute. The number below is that pipeline\'s output on this '
+             'dataset, not a claim about model quality.</p>'
              % dataset['items'],
              '<p class="muted">One dataset, one model, one recorded run. '
              'Every score below is recomputable from the outputs on this page.</p>',
