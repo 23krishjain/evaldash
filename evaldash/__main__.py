@@ -19,6 +19,9 @@ def main(argv=None):
     p_run.add_argument('--max-new-tokens', type=int, default=96)
     p_run.add_argument('--dtype', default='float32', choices=('float32', 'bfloat16'))
     p_run.add_argument('--limit', type=int, help='Only the first N items')
+    p_run.add_argument('--prompt-style', default='default',
+                       choices=('default', 'terse'),
+                       help='choice tasks: let the model reason first, or demand one line')
     p_run.add_argument('--resume', action='store_true',
                        help='Continue the run already saved at --out instead of starting over')
 
@@ -66,7 +69,8 @@ def main(argv=None):
         def write_partial(records):
             current = runmod.document(rows, records, model=args.model, settings=settings,
                                       dataset_name=args.dataset,
-                                      max_new_tokens=args.max_new_tokens)
+                                      max_new_tokens=args.max_new_tokens,
+                                      prompt_style=args.prompt_style)
             runmod.save(current, saved)
             return current
 
@@ -76,12 +80,16 @@ def main(argv=None):
                 raise SystemExit('saved run is for %s, not %s'
                                  % (previous['model'], args.model))
             document = runmod.resume(previous, rows, generate, progress=progress,
-                                     on_records=write_partial)
+                                     on_records=write_partial,
+                                     prompt_style=args.prompt_style)
         else:
             document = runmod.run(rows, generate, model=args.model, settings=settings,
                                   dataset_name=args.dataset,
                                   max_new_tokens=args.max_new_tokens,
-                                  progress=progress, on_records=write_partial)
+                                  progress=progress, on_records=write_partial,
+                                  prompt_style=args.prompt_style)
+        if args.prompt_style != 'default':
+            document['settings']['prompt_style'] = args.prompt_style
         path = runmod.save(document, args.out)
         print(json.dumps({'run': str(path), 'summary': document['summary'],
                           'records': len(document['records'])}, indent=1))

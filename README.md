@@ -22,6 +22,7 @@ CPU with no GPU:
 | baseline: `last-number` (no model) | `data/arith-20.jsonl`, 20 items | **0/20 (0%)** | 20/20 | 0 s |
 | Qwen2.5-0.5B-Instruct (bfloat16) | `data/mmlu-hs-math-100.jsonl`, first 50 items | **2/50 (4%)** | 2/50 | 5.5 s |
 | baseline: `first-choice` (no model) | `data/mmlu-hs-math-100.jsonl`, first 50 items | **12/50 (24%)** | 50/50 | 0 s |
+| Qwen2.5-0.5B-Instruct (bfloat16), terse prompt, 16 tokens | `data/mmlu-hs-math-100.jsonl`, 100 items | **0/100 (0%)** | 0/100 | 1.5 s |
 
 Read that honestly:
 
@@ -47,9 +48,13 @@ Read that honestly:
 - On multiple choice the model is below chance: 2/50 against 12/50 for a rule
   that always picks A. The reason is in the format column: it answered in the
   requested form 2 times out of 50, and the rest of the outputs are rambling
-  markdown that ran out of tokens before stating a letter. A 0.5B model on
-  high-school mathematics is not doing the task, and the harness shows that
-  rather than hiding it behind a friendly score.
+  markdown that ran out of tokens before stating a letter.
+- Asking for less made it worse, not better. Given a prompt that says "reply
+  with exactly one line and nothing else" and a 16-token budget, it spent every
+  item's budget reasoning out loud and answered 0 of 100 in the requested form.
+  So the low score is not a scoring technicality and not only a small token
+  budget: this model does not follow the instruction at all. The score is a
+  statement about instruction following, not about mathematics.
 
 ## Reproduce it
 
@@ -70,6 +75,9 @@ python -m evaldash import-mmlu --source rows.json --count 100 \
     --out data/mmlu-hs-math-100.jsonl --provenance-out data/mmlu-hs-math-100.provenance.json
 python -m evaldash run --dataset data/mmlu-hs-math-100.jsonl \
     --model baseline:first-choice --out runs/baseline-first-choice-mmluhsmath100.json
+python -m evaldash run --dataset data/mmlu-hs-math-100.jsonl \
+    --model Qwen/Qwen2.5-0.5B-Instruct --dtype bfloat16 --max-new-tokens 16 \
+    --prompt-style terse --out runs/qwen2.5-0.5b-instruct-mmluhsmath100-terse.json
 
 # the model run; --resume continues an interrupted run instead of starting over
 python -m evaldash run --dataset data/gsm8k-test-100.jsonl \
@@ -94,6 +102,14 @@ the letter the model chose. A row with `options` is a choice row, so the two
 share one dataset format, one runner and one page. The chance floor is part of
 the record: on four-option questions, `baseline:first-choice` always answers A,
 and that is what a model has to beat.
+
+## Prompt styles
+
+A choice run records the prompt template it used, and `--prompt-style` picks
+between two: `default` lets the model reason for one line first, `terse` demands
+`Answer: <letter>` and nothing else. Both are on the site so the difference is
+visible rather than argued about: the same model, the same items, 2/50 in the
+requested form with room to think, 0/100 without.
 
 ## Long runs
 
@@ -157,12 +173,12 @@ evaldash/models.py      local transformers backend (CPU, greedy decoding)
 evaldash/baselines.py   no-model strategies that put a floor under a score
                         (zero, last-number, first-choice)
 evaldash/dashboard.py   render the index page and one page per run
-evaldash/__main__.py    CLI: run (with --resume), site, render, import-gsm8k,
-                        import-mmlu, compare
+evaldash/__main__.py    CLI: run (--resume, --prompt-style), site, render,
+                        import-gsm8k, import-mmlu, compare
 data/arith-20.jsonl     the self-authored smoke-test set
 data/gsm8k-test-100.jsonl, gsm8k-test-20.jsonl  public arithmetic subsets
 data/mmlu-hs-math-100.jsonl  public multiple-choice subset
 runs/                   recorded runs, committed
 docs/                   the published site (GitHub Pages serves /docs)
-tests/                  42 tests, no model needed
+tests/                  46 tests, no model needed
 ```

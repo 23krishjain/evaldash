@@ -21,22 +21,39 @@ PROMPT = ('Solve the problem. Reply with one short line of working, then a final
 CHOICE_PROMPT = ('Choose the correct option. Reply with one short line of reasoning, then a '
                  'final line that says exactly: Answer: <letter>')
 
+# The same task with no room to ramble. Comparing the two separates a model that
+# cannot answer from one that cannot follow the instruction.
+CHOICE_PROMPT_TERSE = ('Answer the multiple-choice question. Reply with exactly one line and '
+                       'nothing else: Answer: <letter>')
+
+PROMPT_STYLES = {'default': CHOICE_PROMPT, 'terse': CHOICE_PROMPT_TERSE}
+
 
 def dataset_digest(rows):
     payload = json.dumps(rows, sort_keys=True, separators=(',', ':')).encode()
     return hashlib.sha256(payload).hexdigest()
 
 
-def build_prompt(question, options=None):
+def prompt_template(task='number', style='default'):
+    if task != 'choice':
+        return PROMPT
+    try:
+        return PROMPT_STYLES[style]
+    except KeyError:
+        raise ValueError('unknown prompt style %r; choose from %s'
+                         % (style, ', '.join(sorted(PROMPT_STYLES)))) from None
+
+
+def build_prompt(question, options=None, style='default'):
     if options is None:
         return PROMPT + '\n\n' + question
     from .dataset import LETTERS
     lines = ['%s. %s' % (LETTERS[index], option) for index, option in enumerate(options)]
-    return CHOICE_PROMPT + '\n\n' + question + '\n' + '\n'.join(lines)
+    return (prompt_template('choice', style) + '\n\n' + question + '\n' + '\n'.join(lines))
 
 
-def _record(row, generate, task='number'):
-    prompt = build_prompt(row['question'], row.get('options'))
+def _record(row, generate, task='number', style='default'):
+    prompt = build_prompt(row['question'], row.get('options'), style)
     output = generate(prompt)
     if not isinstance(output, str):
         raise ValueError('generate must return a string')
@@ -64,7 +81,7 @@ def mean_seconds(records):
 
 
 def document(rows, records, *, model, settings=None, dataset_name='', max_new_tokens=96,
-             created_at=None):
+             created_at=None, prompt_style='default'):
     """Assemble a run document from records; the summary is recomputed, never stored."""
     from .dataset import task_of
     settings = dict(settings or {})
@@ -79,13 +96,13 @@ def document(rows, records, *, model, settings=None, dataset_name='', max_new_to
             'dataset': {'name': dataset_name, 'sha256': dataset_digest(rows),
                         'items': len(rows)},
             'created_at': created_at or datetime.now(timezone.utc).isoformat(timespec='seconds'),
-            'prompt_template': PROMPT,
+            'prompt_template': prompt_template(task, prompt_style),
             'summary': scorers.summarise(records, task),
             'records': records}
 
 
 def run(rows, generate, *, model, settings=None, dataset_name='', max_new_tokens=96,
-        progress=None, on_records=None):
+        progress=None, on_records=None, prompt_style='default'):
     """generate(prompt) -> str. Returns the run document; it never raises on a bad output.
 
     `on_records` receives the records recorded so far after every item, so a
@@ -97,16 +114,17 @@ def run(rows, generate, *, model, settings=None, dataset_name='', max_new_tokens
     task = task_of(rows)
     records = []
     for index, row in enumerate(rows, 1):
-        records.append(_record(row, generate, task))
+        records.append(_record(row, generate, task, prompt_style))
         if progress is not None:
             progress(index, len(rows))
         if on_records is not None:
             on_records(list(records))
     return document(rows, records, model=model, settings=settings,
-                    dataset_name=dataset_name, max_new_tokens=max_new_tokens)
+                    dataset_name=dataset_name, max_new_tokens=max_new_tokens,
+                    prompt_style=prompt_style)
 
 
-def resume(previous, rows, generate, *, progress=None, on_records=None):
+def resume(previous, rows, generate, *, progress=None, on_records=None, prompt_style='default'):
     """Continue a partly recorded run, keeping the records it already has.
 
     Records are reordered to match the dataset, so an interrupted run and an
@@ -125,7 +143,7 @@ def resume(previous, rows, generate, *, progress=None, on_records=None):
     for row in rows:
         if row['id'] in kept:
             continue
-        kept[row['id']] = _record(row, generate, task)
+        kept[row['id']] = _record(row, generate, task, prompt_style)
         done += 1
         if progress is not None:
             progress(done, len(rows))
@@ -137,7 +155,7 @@ def resume(previous, rows, generate, *, progress=None, on_records=None):
                               if k != 'max_new_tokens'},
                     dataset_name=previous['dataset']['name'],
                     max_new_tokens=previous.get('settings', {}).get('max_new_tokens', 96),
-                    created_at=previous['created_at'])
+                    created_at=previous['created_at'], prompt_style=prompt_style)
 
 
 def save(document, path):

@@ -146,6 +146,23 @@ class ChoiceTests(unittest.TestCase):
         self.assertIn('B. second', prompt)
         self.assertIn('Answer: <letter>', prompt)
 
+    def test_terse_style_demands_one_line(self):
+        prompt = runmod.build_prompt('pick', ['first', 'second'], style='terse')
+        self.assertIn('nothing else', prompt)
+        self.assertIn('A. first', prompt)
+        self.assertEqual(runmod.prompt_template('choice', 'terse'),
+                         runmod.CHOICE_PROMPT_TERSE)
+        self.assertEqual(runmod.prompt_template('number'), runmod.PROMPT)
+        with self.assertRaises(ValueError):
+            runmod.prompt_template('choice', 'shouty')
+
+    def test_a_terse_run_records_the_prompt_it_used(self):
+        rows = [{'id': 'a', 'question': 'pick', 'options': ['x', 'y'], 'answer': 'B'}]
+        document = runmod.run(rows, lambda prompt: 'Answer: B', model='stub',
+                              dataset_name='tiny', prompt_style='terse')
+        self.assertEqual(document['prompt_template'], runmod.CHOICE_PROMPT_TERSE)
+        self.assertIn('nothing else', document['records'][0]['prompt'])
+
     def test_choice_run_records_options_and_letters(self):
         rows = [{'id': 'a', 'question': 'pick', 'options': ['x', 'y'], 'answer': 'B'}]
         document = runmod.run(rows, lambda prompt: 'Answer: B', model='stub',
